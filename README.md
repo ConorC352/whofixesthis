@@ -2,6 +2,10 @@
 
 A Rails 8 MVP application for helping Irish citizens find the right agency or council to report public issues.
 
+## ⚠️ Important: Rails 8 Compatibility
+
+This application has been fully updated for Rails 8. All deprecated configuration has been removed. See **RAILS8_FIXES.md** for detailed information about fixes applied.
+
 ## Features
 
 - **Problem Categories**: Drainage issues, potholes, graffiti, litter, street lighting, parking & traffic
@@ -16,6 +20,16 @@ A Rails 8 MVP application for helping Irish citizens find the right agency or co
 - Ruby 3.3.4
 - Node.js 18+ (for npm)
 - PostgreSQL 13+
+
+## 🚀 Quick Start
+
+```bash
+cd /code/rails/who_fixes_this
+git pull origin main
+./bin/dev
+```
+
+Then open: **http://localhost:3000**
 
 ## Setup
 
