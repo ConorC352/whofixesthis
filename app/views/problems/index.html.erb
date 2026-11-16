@@ -8,16 +8,13 @@
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       <% @categories.each do |category| %>
-        <div class="bg-gradient-to-br from-blue-50 to-blue-100 border-2 border-blue-300 rounded-lg p-6 hover:shadow-lg transition-shadow cursor-pointer"
-             data-controller="category-selector" 
-             data-action="click->category-selector#select"
-             data-category-id="<%= category.id %>">
+        <%= link_to root_path(category_id: category.id), class: "block bg-gradient-to-br from-blue-50 to-blue-100 border-2 #{ @selected_category.to_s == category.id.to_s ? 'border-blue-600 ring-2 ring-blue-400' : 'border-blue-300' } rounded-lg p-6 hover:shadow-lg transition-shadow cursor-pointer" do %>
           <h3 class="font-bold text-lg text-blue-900 mb-2"><%= category.name %></h3>
           <p class="text-gray-700 text-sm mb-4"><%= truncate(category.description, length: 100) %></p>
           <span class="inline-block bg-blue-500 text-white px-3 py-1 rounded text-sm font-semibold">
             <%= category.agencies.count %> agencies
           </span>
-        </div>
+        <% end %>
       <% end %>
     </div>
   </div>
@@ -30,14 +27,12 @@
 
       <div class="space-y-4">
         <% @agencies.each do |agency| %>
-          <div class="border-l-4 border-blue-500 bg-blue-50 p-4 rounded hover:bg-blue-100 transition-colors"
-               data-controller="agency-card"
-               data-agency-id="<%= agency.id %>">
+          <div class="border-l-4 border-blue-500 bg-blue-50 p-4 rounded hover:bg-blue-100 transition-colors">
             <h3 class="font-bold text-lg text-blue-900"><%= agency.name %></h3>
             <p class="text-gray-700 mb-3"><%= agency.description %></p>
 
             <div class="bg-white p-3 rounded mb-3 space-y-2">
-              <p><strong>Council:</strong> <%= link_to agency.council.name, "#", class: "text-blue-500 hover:underline" %></p>
+              <p><strong>Council:</strong> <%= agency.council.name %></p>
               <p><strong>Phone:</strong> <a href="tel:<%= agency.phone %>" class="text-blue-500 hover:underline"><%= agency.phone %></a></p>
               <% if agency.email.present? %>
                 <p><strong>Email:</strong> <a href="mailto:<%= agency.email %>" class="text-blue-500 hover:underline"><%= agency.email %></a></p>
@@ -48,14 +43,14 @@
             </div>
 
             <div class="flex gap-2 flex-wrap">
-              <button class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded font-semibold transition-colors"
-                      data-action="click->agency-card#call">
+              <a href="tel:<%= agency.phone %>" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded font-semibold transition-colors">
                 📞 Call
-              </button>
-              <button class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded font-semibold transition-colors"
-                      data-action="click->agency-card#email">
-                ✉️ Email
-              </button>
+              </a>
+              <% if agency.email.present? %>
+                <a href="mailto:<%= agency.email %>" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded font-semibold transition-colors">
+                  ✉️ Email
+                </a>
+              <% end %>
             </div>
           </div>
         <% end %>
