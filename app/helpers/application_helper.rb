@@ -1,3 +1,3 @@
 module ApplicationHelper
-  include Heroicons::IconsHelper
+  include HeroiconHelper
 end

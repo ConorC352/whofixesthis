@@ -36,7 +36,7 @@ gem "tzinfo-data", platforms: %i[ windows jruby ]
 gem "bootsnap", require: false
 
 # Heroicons SVG icon helper
-gem "heroicons-rails"
+gem "heroicon-rails"
 
 # Kamal for deployment
 gem "kamal", ">= 1.0"
