@@ -1,0 +1,15 @@
+dublin_roads:
+  name: Dublin City Council Roads Department
+  description: Responsible for road maintenance in Dublin city
+  phone: "01 222 2222"
+  email: roads@dublincity.ie
+  website: https://www.dublincity.ie/roads
+  council: dublin_city
+
+cork_roads:
+  name: Cork City Council Roads Department
+  description: Responsible for road maintenance in Cork city
+  phone: "021 492 4000"
+  email: roads@corkcity.ie
+  website: https://www.corkcity.ie/roads
+  council: cork_city

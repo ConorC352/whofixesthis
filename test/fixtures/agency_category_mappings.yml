@@ -1,0 +1,7 @@
+dublin_potholes:
+  agency: dublin_roads
+  problem_category: potholes
+
+dublin_drainage:
+  agency: dublin_roads
+  problem_category: drainage

@@ -1,0 +1,7 @@
+potholes:
+  name: Pothole & Road Damage
+  description: Issues with potholes, road surface damage, and road maintenance
+
+drainage:
+  name: Drainage Issues
+  description: Blocked drains, flooding, and water drainage problems

@@ -1,0 +1,9 @@
+dublin_city:
+  name: Dublin City Council
+  county: Dublin
+  website: https://www.dublincity.ie
+
+cork_city:
+  name: Cork City Council
+  county: Cork
+  website: https://www.corkcity.ie
