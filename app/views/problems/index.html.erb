@@ -37,7 +37,7 @@
                 class: "flex items-center gap-3 border-2 rounded-xl px-5 py-4 hover:shadow-md transition-all #{ @selected_category.to_s == category.id.to_s ? 'border-blue-600 bg-blue-50 ring-2 ring-blue-300' : 'border-gray-200 hover:border-blue-300' }" do %>
             <div class="flex-1">
               <p class="font-semibold text-gray-800"><%= category.name %></p>
-              <p class="text-xs text-gray-500"><%= category.agencies.count %> <%= 'agency'.pluralize(category.agencies.count) %></p>
+              <p class="text-xs text-gray-500"><% count = @category_counts[category.id] || category.agencies.count %><%= count %> <%= 'agency'.pluralize(count) %></p>
             </div>
             <span class="text-gray-400 text-lg">›</span>
           <% end %>

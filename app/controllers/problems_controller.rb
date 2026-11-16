@@ -34,12 +34,18 @@ class ProblemsController < ApplicationController
       routing_key = @eircode.gsub(/\s+/, "")[0..2]
       @matched_county = EIRCODE_TO_COUNTY[routing_key]
 
-      if @matched_county
-        @matched_council = Council.find_by(county: @matched_county)
-        @eircode_unmatched = false
-      else
-        @eircode_unmatched = true
+    if @matched_county
+      @matched_council = Council.find_by(county: @matched_county)
+      @eircode_unmatched = false
+      # Precompute location-aware counts for category cards
+      @category_counts = @categories.each_with_object({}) do |cat, h|
+        local = cat.agencies.joins(:council).where(councils: { county: @matched_county }).count
+        h[cat.id] = local > 0 ? local : cat.agencies.count
       end
+    else
+      @eircode_unmatched = true
+      @category_counts = {}
+    end
 
       if @selected_category.present?
         agencies = Agency.joins(:problem_categories)
