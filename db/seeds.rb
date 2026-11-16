@@ -1,8 +1,8 @@
-# Clear existing data
+# Clear existing data (order matters — delete dependents first)
+AgencyCategoryMapping.destroy_all
+Agency.destroy_all
 ProblemCategory.destroy_all
 Council.destroy_all
-Agency.destroy_all
-AgencyCategoryMapping.destroy_all
 
 # Create Problem Categories
 categories = [
