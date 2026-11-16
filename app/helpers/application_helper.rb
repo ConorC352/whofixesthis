@@ -1,1 +1,2 @@
-# Helpers directory
+module ApplicationHelper
+end
