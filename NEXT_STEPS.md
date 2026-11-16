@@ -12,6 +12,15 @@
 
 ## 🎯 Commands to Run on Ubuntu
 
+### LATEST FIX: Issue #9 (mass_assignment_sanitizer) - RESOLVED ✅
+
+If you got the error:
+```
+NoMethodError: undefined method 'mass_assignment_sanitizer=' for class ActiveRecord::Base
+```
+
+**This has been fixed!** Just pull the latest code.
+
 ### Step 1: Pull Latest Changes
 ```bash
 cd /code/rails/who_fixes_this
