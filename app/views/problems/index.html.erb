@@ -23,7 +23,7 @@
       <% if @eircode.present? && @eircode_unmatched %>
         <p class="mt-3 text-amber-700 text-sm flex items-center gap-1">
           <%= heroicon "exclamation-triangle", variant: :solid, options: { class: "w-4 h-4 shrink-0" } %>
-          Couldn't match "<%= @eircode %>" to a council area â€” showing all agencies below.
+          Couldn't match "<%= @eircode %>" to a council area — showing all agencies below.
         </p>
       <% elsif @matched_council.present? %>
         <p class="mt-3 text-irish text-sm font-medium flex items-center gap-1">
@@ -65,7 +65,7 @@
             <% elsif @matched_county.present? && !@local_filtered %>
               <span class="flex items-center gap-1 text-base font-normal text-amber-600 mt-1">
                 <%= heroicon "exclamation-triangle", variant: :solid, options: { class: "w-4 h-4 shrink-0" } %>
-                No local agencies found for <%= @matched_county %> â€” showing national agencies
+                No local agencies found for <%= @matched_county %> — showing national agencies
               </span>
             <% end %>
           </h2>
