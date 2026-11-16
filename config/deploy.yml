@@ -1,0 +1,131 @@
+# Kamal Deployment Configuration for DigitalOcean
+# See https://kamal-deploy.org for full documentation
+
+service: whofixesthis
+image: whofixesthis
+
+# DigitalOcean Droplets (replace with your IPs)
+servers:
+  web:
+    - <%= ENV["WEB_SERVER_1"] || "192.168.1.100" %>
+    # - <%= ENV["WEB_SERVER_2"] || "192.168.1.101" %>  # Uncomment for high availability
+  
+  # job:
+  #   - <%= ENV["JOB_SERVER"] || "192.168.1.102" %>    # Uncomment for separate job server
+
+registry:
+  # Using DigitalOcean Container Registry
+  # First: Create registry at https://cloud.digitalocean.com/registry
+  # Then: Set REGISTRY_USERNAME and REGISTRY_PASSWORD in secrets
+  username: <%= ENV["REGISTRY_USERNAME"] %>
+  password: <%= ENV["REGISTRY_PASSWORD"] %>
+  server: registry.digitalocean.com
+
+# Environment variables
+env:
+  RAILS_ENV: production
+  RAILS_LOG_TO_STDOUT: "true"
+  DATABASE_POOL: 5
+  NODE_ENV: production
+
+# Secrets (configure with: kamal secrets push)
+secrets:
+  - DATABASE_URL
+  - SECRET_KEY_BASE
+  - ADMIN_PASSWORD
+
+# Boot configuration
+boot:
+  limit: 30
+  wait: 5
+
+# Health check
+healthcheck:
+  path: /up
+  port: 3000
+
+# Asset volume
+asset_volume: /rails/public/assets
+
+# Commands to run before deployment
+pre_deploy_scripts:
+  - bin/rails db:migrate
+
+# Puma web server configuration
+roles:
+  web:
+    cmd: bin/puma -t 5:5 -p 3000 --preload-app
+    env:
+      SOLID_QUEUE_IN_PUMA: false
+    options:
+      wait: 5
+  
+  job:
+    cmd: bin/rails solid_queue:start
+    env:
+      SOLID_QUEUE_IN_PUMA: true
+
+# Docker build arguments
+build:
+  args:
+    JOBS: "default:5"
+
+# Volume management
+volumes:
+  - whofixesthis_assets:/rails/public/assets
+
+# Logging configuration
+logging:
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+# Traefik reverse proxy for HTTPS/domain routing
+traefik:
+  image: traefik:v3.0
+  options:
+    publish:
+      - "80:80"
+      - "443:443"
+  args:
+    # Entrypoints
+    entryPoints.web.address: ":80"
+    entryPoints.web.http.redirections.entrypoint.to: websecure
+    entryPoints.web.http.redirections.entrypoint.scheme: https
+    entryPoints.websecure.address: ":443"
+    
+    # Let's Encrypt configuration
+    certificatesResolvers.letsencrypt.acme.email: <%= ENV["LETSENCRYPT_EMAIL"] || "admin@whofixesthis.ie" %>
+    certificatesResolvers.letsencrypt.acme.storage: /etc/traefik/acme/acme.json
+    certificatesResolvers.letsencrypt.acme.httpchallenge: "true"
+    certificatesResolvers.letsencrypt.acme.httpchallenge.entrypoint: web
+    
+    # Logging
+    log.level: INFO
+    accessLog: "true"
+  
+  labels:
+    traefik.http.routers.whofixesthis.rule: "Host(`<%= ENV["DOMAIN"] || "whofixesthis.ie" %>`)"
+    traefik.http.routers.whofixesthis.entrypoints: websecure
+    traefik.http.routers.whofixesthis.tls.certresolver: letsencrypt
+    traefik.http.services.whofixesthis.loadbalancer.server.port: 3000
+    traefik.http.middlewares.redirect.redirectregex.regex: "^https://www\\.(.*)"
+    traefik.http.middlewares.redirect.redirectregex.replacement: "https://$${1}"
+    traefik.http.routers.www.rule: "HostRegexp(`{name:www\\..+}`)"
+    traefik.http.routers.www.middlewares: redirect
+
+# SSH configuration
+ssh:
+  user: root
+  key: config/kamal/ssh_key
+
+# Keep 5 recent deployments for quick rollback
+rollback:
+  retain: 5
+
+# Deployment options
+options:
+  retry: 3
+  wait: 5
+
