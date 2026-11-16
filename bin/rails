@@ -4,4 +4,5 @@ ENV["BUNDLE_GEMFILE"] ||= File.expand_path("../../Gemfile", __FILE__)
 
 require "bundler/setup"
 
+APP_PATH = File.expand_path("../config/environment", __dir__)
 require "rails/commands"
