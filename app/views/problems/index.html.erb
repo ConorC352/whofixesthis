@@ -1,92 +1,107 @@
-<div class="max-w-4xl mx-auto">
-  <h1 class="text-4xl font-bold mb-8 text-blue-600">Who Fixes This?</h1>
-
-  <div class="bg-white rounded-lg shadow-md p-6 mb-8">
-    <p class="text-lg text-gray-700 mb-6">
-      Select a problem category to find Irish agencies and councils that can help you.
-    </p>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-      <% @categories.each do |category| %>
-        <%= link_to root_path(category_id: category.id, eircode: @eircode.presence), class: "block bg-gradient-to-br from-blue-50 to-blue-100 border-2 #{ @selected_category.to_s == category.id.to_s ? 'border-blue-600 ring-2 ring-blue-400' : 'border-blue-300' } rounded-lg p-6 hover:shadow-lg transition-shadow cursor-pointer" do %>
-          <h3 class="font-bold text-lg text-blue-900 mb-2"><%= category.name %></h3>
-          <p class="text-gray-700 text-sm mb-4"><%= truncate(category.description, length: 100) %></p>
-          <span class="inline-block bg-blue-500 text-white px-3 py-1 rounded text-sm font-semibold">
-            <%= category.agencies.count %> agencies
-          </span>
-        <% end %>
-      <% end %>
-    </div>
+<div class="max-w-2xl mx-auto">
+  <div class="text-center mb-10">
+    <h1 class="text-5xl font-bold text-blue-600 mb-3">Who Fixes This?</h1>
+    <p class="text-xl text-gray-500">Find the right Irish government body for your problem.</p>
   </div>
 
-  <% if @selected_category.present? %>
-    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
-      <h2 class="text-lg font-semibold text-gray-700 mb-3">📍 Filter by your location (optional)</h2>
-      <%= form_with url: root_path, method: :get, local: true, class: "flex gap-3 items-end flex-wrap" do |f| %>
-        <%= f.hidden_field :category_id, value: @selected_category %>
-        <div class="flex-1 min-w-48">
-          <%= f.label :eircode, "Your Eircode", class: "block text-sm font-medium text-gray-600 mb-1" %>
-          <%= f.text_field :eircode, value: @eircode, placeholder: "e.g. D01 X2Y3", maxlength: 8,
-                class: "w-full border rounded-lg px-4 py-2 text-lg tracking-widest uppercase focus:outline-none focus:ring-2 focus:ring-blue-400",
-                autocomplete: "postal-code" %>
-        </div>
-        <%= f.submit "Find My Agency →", class: "bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold cursor-pointer" %>
-        <% if @eircode.present? %>
-          <%= link_to "Clear", root_path(category_id: @selected_category), class: "text-gray-500 hover:text-gray-700 underline py-2" %>
-        <% end %>
-      <% end %>
-
+  <%# Step 1: Eircode input %>
+  <div class="bg-white rounded-2xl shadow-md p-8 mb-6">
+    <%= form_with url: root_path, method: :get, local: true do |f| %>
+      <label class="block text-lg font-semibold text-gray-700 mb-2">
+        📍 Enter your Eircode
+      </label>
+      <p class="text-sm text-gray-500 mb-4">We'll show you the agencies responsible in your area.</p>
+      <div class="flex gap-3">
+        <%= f.text_field :eircode, value: @eircode, placeholder: "e.g. D01 X2Y3",
+              maxlength: 8,
+              class: "flex-1 border-2 rounded-xl px-5 py-3 text-xl tracking-widest uppercase font-mono focus:outline-none focus:border-blue-500",
+              autocomplete: "postal-code",
+              autofocus: !@eircode.present? %>
+        <%= f.submit "Go →", class: "bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-bold text-lg cursor-pointer transition-colors" %>
+      </div>
       <% if @eircode.present? && @eircode_unmatched %>
-        <p class="mt-3 text-amber-700 text-sm">⚠️ Couldn't match "<%= @eircode %>" to a council area — showing all agencies for this category.</p>
+        <p class="mt-3 text-amber-700 text-sm">⚠️ Couldn't match "<%= @eircode %>" to a council area — showing all agencies below.</p>
       <% elsif @matched_council.present? %>
-        <p class="mt-3 text-green-700 text-sm">✅ Showing agencies for <strong><%= @matched_council %></strong> based on your Eircode.</p>
+        <p class="mt-3 text-green-700 text-sm font-medium">✅ Showing results for <strong><%= @matched_council.name %></strong></p>
       <% end %>
-    </div>
-  <% end %>
+    <% end %>
+  </div>
 
-  <% if @selected_category.present? && @agencies.any? %>
-    <div class="bg-white rounded-lg shadow-md p-6">
-      <h2 class="text-2xl font-bold mb-6 text-blue-600">
-        <%= ProblemCategory.find(@selected_category).name %>
-        <% if @matched_council.present? %>
-          <span class="text-lg font-normal text-gray-500">— <%= @matched_council %></span>
-        <% end %>
-      </h2>
-
-      <div class="space-y-4">
-        <% @agencies.each do |agency| %>
-          <div class="border-l-4 border-blue-500 bg-blue-50 p-4 rounded hover:bg-blue-100 transition-colors">
-            <h3 class="font-bold text-lg text-blue-900"><%= agency.name %></h3>
-            <p class="text-gray-700 mb-3"><%= agency.description %></p>
-
-            <div class="bg-white p-3 rounded mb-3 space-y-2">
-              <p><strong>Council:</strong> <%= agency.council.name %></p>
-              <p><strong>Phone:</strong> <a href="tel:<%= agency.phone %>" class="text-blue-500 hover:underline"><%= agency.phone %></a></p>
-              <% if agency.email.present? %>
-                <p><strong>Email:</strong> <a href="mailto:<%= agency.email %>" class="text-blue-500 hover:underline"><%= agency.email %></a></p>
-              <% end %>
-              <% if agency.website.present? %>
-                <p><strong>Website:</strong> <a href="<%= agency.website %>" target="_blank" class="text-blue-500 hover:underline"><%= agency.website %></a></p>
-              <% end %>
+  <%# Step 2: Category selection (only after Eircode entered) %>
+  <% if @eircode.present? %>
+    <div class="bg-white rounded-2xl shadow-md p-8 mb-6">
+      <h2 class="text-xl font-semibold text-gray-700 mb-5">What's the problem?</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <% @categories.each do |category| %>
+          <%= link_to root_path(eircode: @eircode, category_id: category.id),
+                class: "flex items-center gap-3 border-2 rounded-xl px-5 py-4 hover:shadow-md transition-all #{ @selected_category.to_s == category.id.to_s ? 'border-blue-600 bg-blue-50 ring-2 ring-blue-300' : 'border-gray-200 hover:border-blue-300' }" do %>
+            <div class="flex-1">
+              <p class="font-semibold text-gray-800"><%= category.name %></p>
+              <p class="text-xs text-gray-500"><%= category.agencies.count %> <%= 'agency'.pluralize(category.agencies.count) %></p>
             </div>
-
-            <div class="flex gap-2 flex-wrap">
-              <a href="tel:<%= agency.phone %>" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded font-semibold transition-colors">
-                📞 Call
-              </a>
-              <% if agency.email.present? %>
-                <a href="mailto:<%= agency.email %>" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded font-semibold transition-colors">
-                  ✉️ Email
-                </a>
-              <% end %>
-            </div>
-          </div>
+            <span class="text-gray-400 text-lg">›</span>
+          <% end %>
         <% end %>
       </div>
     </div>
-  <% elsif @selected_category.present? %>
-    <div class="bg-yellow-50 border-l-4 border-yellow-500 p-6 rounded">
-      <p class="text-yellow-800">No agencies found for this category. Please try another.</p>
-    </div>
+
+    <%# Step 3: Results %>
+    <% if @selected_category.present? %>
+      <% if @agencies.any? %>
+        <% category_name = ProblemCategory.find(@selected_category).name %>
+        <div class="space-y-4">
+          <h2 class="text-2xl font-bold text-blue-700">
+            <%= category_name %>
+            <% if @matched_council.present? %>
+              <span class="block text-base font-normal text-gray-500 mt-1"><%= @matched_council.name %></span>
+            <% end %>
+          </h2>
+
+          <% @agencies.each do |agency| %>
+            <div class="bg-white rounded-2xl shadow-md p-6 border-l-4 border-blue-500">
+              <h3 class="font-bold text-xl text-blue-900 mb-1"><%= agency.name %></h3>
+              <p class="text-gray-600 mb-4"><%= agency.description %></p>
+
+              <div class="bg-gray-50 rounded-lg p-4 mb-4 space-y-2 text-sm">
+                <p><span class="font-semibold">Council:</span> <%= agency.council.name %></p>
+                <p><span class="font-semibold">Phone:</span>
+                  <a href="tel:<%= agency.phone %>" class="text-blue-600 hover:underline"><%= agency.phone %></a>
+                </p>
+                <% if agency.email.present? %>
+                  <p><span class="font-semibold">Email:</span>
+                    <a href="mailto:<%= agency.email %>" class="text-blue-600 hover:underline"><%= agency.email %></a>
+                  </p>
+                <% end %>
+                <% if agency.website.present? %>
+                  <p><span class="font-semibold">Website:</span>
+                    <a href="<%= agency.website %>" target="_blank" class="text-blue-600 hover:underline"><%= agency.website %></a>
+                  </p>
+                <% end %>
+              </div>
+
+              <div class="flex gap-3 flex-wrap">
+                <a href="tel:<%= agency.phone %>" class="bg-green-500 hover:bg-green-600 text-white px-5 py-2 rounded-lg font-semibold transition-colors">
+                  📞 Call
+                </a>
+                <% if agency.email.present? %>
+                  <a href="mailto:<%= agency.email %>" class="bg-blue-500 hover:bg-blue-600 text-white px-5 py-2 rounded-lg font-semibold transition-colors">
+                    ✉️ Email
+                  </a>
+                <% end %>
+                <% if agency.website.present? %>
+                  <a href="<%= agency.website %>" target="_blank" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-5 py-2 rounded-lg font-semibold transition-colors">
+                    🌐 Website
+                  </a>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="bg-yellow-50 border-l-4 border-yellow-500 p-6 rounded-xl">
+          <p class="text-yellow-800">No agencies found for this category in your area. <%= link_to "Try a different category", root_path(eircode: @eircode), class: "font-semibold underline" %></p>
+        </div>
+      <% end %>
+    <% end %>
   <% end %>
 </div>

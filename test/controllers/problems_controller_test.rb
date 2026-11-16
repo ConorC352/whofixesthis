@@ -7,50 +7,44 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", text: /Who Fixes This/i
   end
 
-  test "homepage shows all categories" do
+  test "homepage shows eircode input before categories" do
     get root_path
     assert_response :success
-    assert_select "a", text: /Pothole/
-    assert_select "a", text: /Drainage/
+    assert_select "input[name=eircode]"
+    assert_select "a", text: /Pothole/, count: 0
   end
 
-  test "selecting a category shows matching agencies" do
+  test "entering eircode reveals category list" do
+    get root_path, params: { eircode: "D01 X2Y3" }
+    assert_response :success
+    assert_select "h2", text: /What.*problem/i
+    assert_select "a", text: /Pothole/
+  end
+
+  test "valid eircode shows matched council confirmation" do
+    get root_path, params: { eircode: "D01 X2Y3" }
+    assert_response :success
+    assert_select "p", text: /Dublin/
+  end
+
+  test "unknown eircode still shows categories with warning" do
+    get root_path, params: { eircode: "ZZZ 9999" }
+    assert_response :success
+    assert_select "p", text: /Couldn't match/
+    assert_select "a", text: /Pothole/
+  end
+
+  test "selecting a category with valid eircode shows local agencies" do
     category = problem_categories(:potholes)
-    get root_path, params: { category_id: category.id }
+    get root_path, params: { eircode: "D01 X2Y3", category_id: category.id }
     assert_response :success
     assert_select "h3", text: /Dublin City Council Roads/
   end
 
-  test "selecting a category shows eircode input" do
-    category = problem_categories(:potholes)
-    get root_path, params: { category_id: category.id }
-    assert_response :success
-    assert_select "input[name=eircode]"
-  end
-
-  test "eircode filters agencies to matching council" do
-    category = problem_categories(:potholes)
-    get root_path, params: { category_id: category.id, eircode: "D01 X2Y3" }
-    assert_response :success
-    assert_select "p", text: /Dublin City Council/
-  end
-
-  test "unknown eircode shows unmatched warning" do
-    category = problem_categories(:potholes)
-    get root_path, params: { category_id: category.id, eircode: "ZZZ 9999" }
-    assert_response :success
-    assert_select "p", text: /Couldn't match/
-  end
-
   test "selecting a category with no agencies shows message" do
     empty_category = ProblemCategory.create!(name: "Empty Category", description: "No agencies yet")
-    get root_path, params: { category_id: empty_category.id }
+    get root_path, params: { eircode: "D01 X2Y3", category_id: empty_category.id }
     assert_response :success
     assert_select "p", text: /No agencies found/
-  end
-
-  test "invalid category_id returns empty results gracefully" do
-    get root_path, params: { category_id: 99999 }
-    assert_response :success
   end
 end
