@@ -1,6 +1,6 @@
 <div class="max-w-2xl mx-auto">
   <div class="text-center mb-10">
-    <h1 class="text-5xl font-bold text-blue-600 mb-3">Who Fixes This?</h1>
+    <h1 class="text-5xl font-bold text-green-700 mb-3">Who Fixes This?</h1>
     <p class="text-xl text-gray-500">Find the right Irish government body for your problem.</p>
   </div>
 
@@ -8,17 +8,17 @@
   <div class="bg-white rounded-2xl shadow-md p-8 mb-6">
     <%= form_with url: root_path, method: :get, local: true do |f| %>
       <label class="block text-lg font-semibold text-gray-700 mb-2">
-        <%= heroicon "map-pin", variant: :solid, options: { class: "w-5 h-5 inline text-blue-500 mr-1" } %>
+        <%= heroicon "map-pin", variant: :solid, options: { class: "w-5 h-5 inline text-green-600 mr-1" } %>
         Enter your Eircode
       </label>
       <p class="text-sm text-gray-500 mb-4">We'll show you the agencies responsible in your area.</p>
       <div class="flex gap-3">
         <%= f.text_field :eircode, value: @eircode, placeholder: "e.g. D01 X2Y3",
               maxlength: 8,
-              class: "flex-1 border-2 rounded-xl px-5 py-3 text-xl tracking-widest uppercase font-mono focus:outline-none focus:border-blue-500",
+              class: "flex-1 border-2 rounded-xl px-5 py-3 text-xl tracking-widest uppercase font-mono focus:outline-none focus:border-green-500",
               autocomplete: "postal-code",
               autofocus: !@eircode.present? %>
-        <%= f.submit "Go →", class: "bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-bold text-lg cursor-pointer transition-colors" %>
+        <%= f.submit "Go →", class: "bg-green-700 hover:bg-green-800 text-white px-8 py-3 rounded-xl font-bold text-lg cursor-pointer transition-colors" %>
       </div>
       <% if @eircode.present? && @eircode_unmatched %>
         <p class="mt-3 text-amber-700 text-sm flex items-center gap-1">
@@ -41,11 +41,11 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <% @categories.each do |category| %>
           <%= link_to root_path(eircode: @eircode, category_id: category.id),
-                class: "block bg-gradient-to-br from-blue-50 to-blue-100 border-2 rounded-xl p-6 hover:shadow-lg transition-shadow #{ @selected_category.to_s == category.id.to_s ? 'border-blue-600 ring-2 ring-blue-400' : 'border-blue-300' }" do %>
-            <h3 class="font-bold text-lg text-blue-900 mb-2"><%= category.name %></h3>
+                class: "block bg-gradient-to-br from-green-50 to-green-100 border-2 rounded-xl p-6 hover:shadow-lg transition-shadow #{ @selected_category.to_s == category.id.to_s ? 'border-green-600 ring-2 ring-green-400' : 'border-green-300' }" do %>
+            <h3 class="font-bold text-lg text-green-900 mb-2"><%= category.name %></h3>
             <p class="text-gray-700 text-sm mb-4"><%= category.description %></p>
             <% count = @category_counts[category.id] || category.agencies.count %>
-            <span class="inline-block bg-blue-500 text-white px-3 py-1 rounded text-sm font-semibold">
+            <span class="inline-block bg-green-700 text-white px-3 py-1 rounded text-sm font-semibold">
               <%= count %> <%= 'agency'.pluralize(count) %>
             </span>
           <% end %>
@@ -58,7 +58,7 @@
       <% if @agencies.any? %>
         <% category_name = ProblemCategory.find(@selected_category).name %>
         <div class="space-y-4">
-          <h2 class="text-2xl font-bold text-blue-700">
+          <h2 class="text-2xl font-bold text-green-800">
             <%= category_name %>
             <% if @matched_council.present? %>
               <span class="block text-base font-normal text-gray-500 mt-1"><%= @matched_council.name %></span>
@@ -71,34 +71,34 @@
           </h2>
 
           <% @agencies.each do |agency| %>
-            <div class="bg-white rounded-2xl shadow-md p-6 border-l-4 border-blue-500">
-              <h3 class="font-bold text-xl text-blue-900 mb-1"><%= agency.name %></h3>
+            <div class="bg-white rounded-2xl shadow-md p-6 border-l-4 border-green-600">
+              <h3 class="font-bold text-xl text-green-900 mb-1"><%= agency.name %></h3>
               <p class="text-gray-600 mb-4"><%= agency.description %></p>
 
               <div class="bg-gray-50 rounded-lg p-4 mb-4 space-y-2 text-sm">
                 <p><span class="font-semibold">Council:</span> <%= agency.council.name %></p>
                 <p><span class="font-semibold">Phone:</span>
-                  <a href="tel:<%= agency.phone %>" class="text-blue-600 hover:underline"><%= agency.phone %></a>
+                  <a href="tel:<%= agency.phone %>" class="text-green-700 hover:underline"><%= agency.phone %></a>
                 </p>
                 <% if agency.email.present? %>
                   <p><span class="font-semibold">Email:</span>
-                    <a href="mailto:<%= agency.email %>" class="text-blue-600 hover:underline"><%= agency.email %></a>
+                    <a href="mailto:<%= agency.email %>" class="text-green-700 hover:underline"><%= agency.email %></a>
                   </p>
                 <% end %>
                 <% if agency.website.present? %>
                   <p><span class="font-semibold">Website:</span>
-                    <a href="<%= agency.website %>" target="_blank" class="text-blue-600 hover:underline"><%= agency.website %></a>
+                    <a href="<%= agency.website %>" target="_blank" class="text-green-700 hover:underline"><%= agency.website %></a>
                   </p>
                 <% end %>
               </div>
 
               <div class="flex gap-3 flex-wrap">
-                <a href="tel:<%= agency.phone %>" class="bg-green-500 hover:bg-green-600 text-white px-5 py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
+                <a href="tel:<%= agency.phone %>" class="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
                   <%= heroicon "phone", variant: :solid, options: { class: "w-4 h-4" } %>
                   Call
                 </a>
                 <% if agency.email.present? %>
-                  <a href="mailto:<%= agency.email %>" class="bg-blue-500 hover:bg-blue-600 text-white px-5 py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
+                  <a href="mailto:<%= agency.email %>" class="bg-green-700 hover:bg-green-800 text-white px-5 py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
                     <%= heroicon "envelope", variant: :solid, options: { class: "w-4 h-4" } %>
                     Email
                   </a>
