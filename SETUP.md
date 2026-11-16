@@ -154,6 +154,33 @@ Navigate to: http://localhost:3000/admin
 
 ## Common Issues
 
+### KeyError: key not found: "DB_USER"
+
+**Error:** `KeyError: key not found: "DB_USER"` during setup
+
+**What it means:** Rails tried to load production database config but couldn't find env vars
+
+**Solution (Already Applied):**
+The fix is already in the codebase. Just pull the latest:
+```bash
+git pull origin main
+./bin/setup
+```
+
+If you still get this error:
+```bash
+# Ensure PostgreSQL is running
+sudo systemctl start postgresql
+
+# Pull latest code with the fix
+git pull origin main
+
+# Try setup again
+./bin/setup
+```
+
+For detailed troubleshooting: See `DATABASE_TROUBLESHOOTING.md`
+
 ### Database Connection Error
 
 **Error:** `psql: could not connect to server`
