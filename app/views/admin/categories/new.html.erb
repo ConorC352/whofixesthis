@@ -2,7 +2,7 @@
   <h1 class="text-3xl font-bold mb-6">Add Problem Category</h1>
 
   <div class="bg-white rounded-lg shadow p-6">
-    <%= form_with model: [:admin, @category], local: true do |form| %>
+    <%= form_with model: @category, url: @category.new_record? ? admin_categories_path : admin_category_path(@category), local: true do |form| %>
       <% if @category.errors.any? %>
         <div class="bg-red-50 border-l-4 border-red-500 p-4 mb-6">
           <h2 class="text-red-800 font-semibold mb-2"><%= pluralize(@category.errors.count, "error") %> prohibited this category:</h2>
