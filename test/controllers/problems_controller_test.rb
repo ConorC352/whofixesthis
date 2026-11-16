@@ -21,6 +21,27 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h3", text: /Dublin City Council Roads/
   end
 
+  test "selecting a category shows eircode input" do
+    category = problem_categories(:potholes)
+    get root_path, params: { category_id: category.id }
+    assert_response :success
+    assert_select "input[name=eircode]"
+  end
+
+  test "eircode filters agencies to matching council" do
+    category = problem_categories(:potholes)
+    get root_path, params: { category_id: category.id, eircode: "D01 X2Y3" }
+    assert_response :success
+    assert_select "p", text: /Dublin City Council/
+  end
+
+  test "unknown eircode shows unmatched warning" do
+    category = problem_categories(:potholes)
+    get root_path, params: { category_id: category.id, eircode: "ZZZ 9999" }
+    assert_response :success
+    assert_select "p", text: /Couldn't match/
+  end
+
   test "selecting a category with no agencies shows message" do
     empty_category = ProblemCategory.create!(name: "Empty Category", description: "No agencies yet")
     get root_path, params: { category_id: empty_category.id }
