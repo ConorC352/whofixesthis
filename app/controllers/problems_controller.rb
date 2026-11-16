@@ -49,9 +49,17 @@ class ProblemsController < ApplicationController
 
         if @matched_county
           local = agencies.joins(:council).where(councils: { county: @matched_county })
-          @agencies = local.any? ? local : agencies
+          if local.any?
+            @agencies = local
+            @local_filtered = true
+          else
+            @agencies = agencies
+            @local_filtered = false
+            @matched_council = nil  # don't claim it's local when it isn't
+          end
         else
           @agencies = agencies
+          @local_filtered = false
         end
       end
     end

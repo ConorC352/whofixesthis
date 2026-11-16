@@ -54,6 +54,8 @@
             <%= category_name %>
             <% if @matched_council.present? %>
               <span class="block text-base font-normal text-gray-500 mt-1"><%= @matched_council.name %></span>
+            <% elsif @matched_county.present? && !@local_filtered %>
+              <span class="block text-base font-normal text-amber-600 mt-1">⚠️ No local agencies found for <%= @matched_county %> — showing national agencies</span>
             <% end %>
           </h2>
 
