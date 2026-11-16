@@ -2,13 +2,33 @@
 
 ## Quick Start (Ubuntu/Linux)
 
+### Option 1: Automated Setup & Launch (Recommended)
+
+```bash
+cd /code/rails/who_fixes_this && bash start.sh
+```
+
+This runs all setup steps automatically, then starts the dev server.
+
+### Option 2: Manual Steps
+
 ```bash
 cd /code/rails/who_fixes_this
 git pull origin main
+./bin/setup
 ./bin/dev
 ```
 
 Then open: http://localhost:3000
+
+### Option 3: Verify Setup Before Starting
+
+```bash
+cd /code/rails/who_fixes_this
+bash verify_setup.sh
+```
+
+This checks all prerequisites without making changes. Run before `./bin/dev` if unsure.
 
 ## What Should Happen
 
