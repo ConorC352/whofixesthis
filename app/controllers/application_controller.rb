@@ -1,6 +1,11 @@
 class ApplicationController < ActionController::Base
   helper_method :current_admin
 
+  # Rails 8 workaround: provide action_encoding_template method for routing
+  def self.action_encoding_template(action)
+    nil
+  end
+
   private
 
   def current_admin
