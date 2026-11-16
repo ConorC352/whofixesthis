@@ -8,4 +8,5 @@ class ApplicationController
   end
 end
 
-Rack::Session::Cookie.serializer = JSON
+# Note: Rack::Session::Cookie serializer configuration moved to config/application.rb in Rails 8
+# Session configuration is now handled by Rails directly
