@@ -14,7 +14,8 @@ test:
 
 production:
   <<: *default
-  database: whofixesthis_production
+  database: <%= ENV.fetch("DB_NAME", "whofixesthis_production") %>
   username: <%= ENV.fetch("DB_USER", "postgres") %>
-  password: <%= ENV.fetch("DB_PASSWORD", "password") %>
+  password: <%= ENV.fetch("DB_PASSWORD", "") %>
   host: <%= ENV.fetch("DB_HOST", "localhost") %>
+  port: <%= ENV.fetch("DB_PORT", "5432") %>
