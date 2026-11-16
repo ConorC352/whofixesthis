@@ -1,5 +1,5 @@
 module Admin
-  class SessionsController < ::ApplicationController
+  class SessionsController < ApplicationController
     skip_before_action :require_admin, only: [:new, :create]
 
     def new
