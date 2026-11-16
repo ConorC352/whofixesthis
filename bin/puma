@@ -1,0 +1,3 @@
+# Don't require the entire rails stack, just the basics
+ENV["RAILS_ENV"] ||= "development"
+require_relative "config/environment"

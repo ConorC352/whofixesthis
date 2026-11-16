@@ -1,0 +1,36 @@
+<div class="max-w-4xl mx-auto">
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-3xl font-bold">Problem Categories</h1>
+    <%= link_to "Add Category", new_admin_category_path, class: "bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded font-semibold" %>
+  </div>
+
+  <% if @categories.any? %>
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+      <table class="w-full">
+        <thead class="bg-gray-100 border-b">
+          <tr>
+            <th class="px-6 py-3 text-left font-semibold">Name</th>
+            <th class="px-6 py-3 text-left font-semibold">Description</th>
+            <th class="px-6 py-3 text-left font-semibold">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @categories.each do |category| %>
+            <tr class="border-b hover:bg-gray-50">
+              <td class="px-6 py-4 font-semibold"><%= category.name %></td>
+              <td class="px-6 py-4 text-gray-600"><%= truncate(category.description, length: 50) %></td>
+              <td class="px-6 py-4">
+                <%= link_to "Edit", edit_admin_category_path(category), class: "text-blue-500 hover:underline mr-4" %>
+                <%= link_to "Delete", admin_category_path(category), method: :delete, data: { confirm: "Are you sure?" }, class: "text-red-500 hover:underline" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="bg-yellow-50 border-l-4 border-yellow-500 p-6 rounded">
+      <p class="text-yellow-800">No categories yet. <%= link_to "Create one", new_admin_category_path, class: "font-semibold hover:underline" %></p>
+    </div>
+  <% end %>
+</div>

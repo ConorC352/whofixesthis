@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>WhoFixesThis.ie</title>
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <link rel="stylesheet" href="/assets/application.css">
+    <script type="importmap">
+      <%= Rails.application.importmap.to_json %>
+    </script>
+    <script type="module">
+      import "@hotwired/turbo-rails"
+      import * from "@hotwired/stimulus"
+    </script>
+    <%= javascript_bundler_tags %>
+  </head>
+
+  <body>
+    <div class="min-h-screen flex flex-col">
+      <nav class="bg-blue-600 text-white px-4 py-3 shadow-lg">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+          <div class="text-2xl font-bold">
+            <%= link_to "WhoFixesThis.ie", root_path %>
+          </div>
+          <div class="flex gap-4">
+            <% if current_admin %>
+              <%= link_to "Admin", admin_root_path, class: "hover:bg-blue-700 px-3 py-2 rounded" %>
+              <%= link_to "Logout", admin_logout_path, method: :delete, class: "hover:bg-blue-700 px-3 py-2 rounded" %>
+            <% else %>
+              <%= link_to "Admin Login", admin_login_path, class: "hover:bg-blue-700 px-3 py-2 rounded" %>
+            <% end %>
+          </div>
+        </div>
+      </nav>
+
+      <main class="flex-grow container mx-auto px-4 py-8">
+        <% if notice %>
+          <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
+            <%= notice %>
+          </div>
+        <% end %>
+
+        <% if alert %>
+          <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+            <%= alert %>
+          </div>
+        <% end %>
+
+        <%= yield %>
+      </main>
+
+      <footer class="bg-gray-800 text-gray-200 text-center py-4 mt-12">
+        <p>&copy; 2024 WhoFixesThis.ie. All rights reserved.</p>
+      </footer>
+    </div>
+  </body>
+</html>

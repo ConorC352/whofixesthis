@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -e
+
+# Remove a potentially pre-existing server.pid for Rails.
+[ ! -f tmp/pids/server.pid ] || rm tmp/pids/server.pid
+
+# Then exec the server in foreground mode, which will forward signals to the Rails app process.
+exec bundle exec rails server -b 0.0.0.0 "$@"

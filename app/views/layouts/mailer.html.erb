@@ -1,0 +1,5 @@
+<% if Rails.env.development? %>
+  <div style="display: none;">
+    Loading... <%= javascript_include_tag "application", "data-turbo-track": "reload" %>
+  </div>
+<% end %>

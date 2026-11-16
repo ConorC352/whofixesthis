@@ -1,0 +1,69 @@
+<div class="max-w-4xl mx-auto">
+  <h1 class="text-4xl font-bold mb-8 text-blue-600">Who Fixes This?</h1>
+
+  <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+    <p class="text-lg text-gray-700 mb-6">
+      Select a problem category to find Irish agencies and councils that can help you.
+    </p>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <% @categories.each do |category| %>
+        <div class="bg-gradient-to-br from-blue-50 to-blue-100 border-2 border-blue-300 rounded-lg p-6 hover:shadow-lg transition-shadow cursor-pointer"
+             data-controller="category-selector" 
+             data-action="click->category-selector#select"
+             data-category-id="<%= category.id %>">
+          <h3 class="font-bold text-lg text-blue-900 mb-2"><%= category.name %></h3>
+          <p class="text-gray-700 text-sm mb-4"><%= truncate(category.description, length: 100) %></p>
+          <span class="inline-block bg-blue-500 text-white px-3 py-1 rounded text-sm font-semibold">
+            <%= category.agencies.count %> agencies
+          </span>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <% if @selected_category.present? && @agencies.any? %>
+    <div class="bg-white rounded-lg shadow-md p-6">
+      <h2 class="text-2xl font-bold mb-6 text-blue-600">
+        <%= ProblemCategory.find(@selected_category).name %> - Agencies
+      </h2>
+
+      <div class="space-y-4">
+        <% @agencies.each do |agency| %>
+          <div class="border-l-4 border-blue-500 bg-blue-50 p-4 rounded hover:bg-blue-100 transition-colors"
+               data-controller="agency-card"
+               data-agency-id="<%= agency.id %>">
+            <h3 class="font-bold text-lg text-blue-900"><%= agency.name %></h3>
+            <p class="text-gray-700 mb-3"><%= agency.description %></p>
+
+            <div class="bg-white p-3 rounded mb-3 space-y-2">
+              <p><strong>Council:</strong> <%= link_to agency.council.name, "#", class: "text-blue-500 hover:underline" %></p>
+              <p><strong>Phone:</strong> <a href="tel:<%= agency.phone %>" class="text-blue-500 hover:underline"><%= agency.phone %></a></p>
+              <% if agency.email.present? %>
+                <p><strong>Email:</strong> <a href="mailto:<%= agency.email %>" class="text-blue-500 hover:underline"><%= agency.email %></a></p>
+              <% end %>
+              <% if agency.website.present? %>
+                <p><strong>Website:</strong> <a href="<%= agency.website %>" target="_blank" class="text-blue-500 hover:underline"><%= agency.website %></a></p>
+              <% end %>
+            </div>
+
+            <div class="flex gap-2 flex-wrap">
+              <button class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded font-semibold transition-colors"
+                      data-action="click->agency-card#call">
+                📞 Call
+              </button>
+              <button class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded font-semibold transition-colors"
+                      data-action="click->agency-card#email">
+                ✉️ Email
+              </button>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% elsif @selected_category.present? %>
+    <div class="bg-yellow-50 border-l-4 border-yellow-500 p-6 rounded">
+      <p class="text-yellow-800">No agencies found for this category. Please try another.</p>
+    </div>
+  <% end %>
+</div>

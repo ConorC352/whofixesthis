@@ -1,0 +1,11 @@
+#!/usr/bin/env ruby
+
+APP_ROOT = File.expand_path("..", __dir__)
+Dir.chdir(APP_ROOT) do
+  begin
+    exec "foreman", "start", "-f", "Procfile.dev"
+  rescue Errno::ENOENT
+    puts "Foreman is not installed, trying without..."
+    exec "concurrently", "npm run build -- --watch", "npm run build:css -- --watch", "bin/rails server"
+  end
+end

@@ -1,0 +1,53 @@
+<div class="max-w-2xl mx-auto">
+  <h1 class="text-3xl font-bold mb-6">Add Agency</h1>
+
+  <div class="bg-white rounded-lg shadow p-6">
+    <%= form_with model: [:admin, @agency], local: true do |form| %>
+      <% if @agency.errors.any? %>
+        <div class="bg-red-50 border-l-4 border-red-500 p-4 mb-6">
+          <h2 class="text-red-800 font-semibold mb-2"><%= pluralize(@agency.errors.count, "error") %> prohibited this agency:</h2>
+          <ul class="text-red-700">
+            <% @agency.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="mb-4">
+        <%= form.label :name, class: "block font-semibold mb-2" %>
+        <%= form.text_field :name, class: "w-full border rounded px-4 py-2 focus:outline-none focus:border-blue-500", placeholder: "Agency name" %>
+      </div>
+
+      <div class="mb-4">
+        <%= form.label :description, class: "block font-semibold mb-2" %>
+        <%= form.text_area :description, rows: 4, class: "w-full border rounded px-4 py-2 focus:outline-none focus:border-blue-500", placeholder: "What does this agency do?" %>
+      </div>
+
+      <div class="mb-4">
+        <%= form.label :council_id, class: "block font-semibold mb-2" %>
+        <%= form.select :council_id, @councils.map { |c| [c.name, c.id] }, {}, class: "w-full border rounded px-4 py-2 focus:outline-none focus:border-blue-500" %>
+      </div>
+
+      <div class="mb-4">
+        <%= form.label :phone, class: "block font-semibold mb-2" %>
+        <%= form.text_field :phone, class: "w-full border rounded px-4 py-2 focus:outline-none focus:border-blue-500", placeholder: "+353 1 234 5678" %>
+      </div>
+
+      <div class="mb-4">
+        <%= form.label :email, class: "block font-semibold mb-2" %>
+        <%= form.email_field :email, class: "w-full border rounded px-4 py-2 focus:outline-none focus:border-blue-500", placeholder: "contact@agency.ie" %>
+      </div>
+
+      <div class="mb-6">
+        <%= form.label :website, class: "block font-semibold mb-2" %>
+        <%= form.url_field :website, class: "w-full border rounded px-4 py-2 focus:outline-none focus:border-blue-500", placeholder: "https://www.agency.ie" %>
+      </div>
+
+      <div class="flex gap-4">
+        <%= form.submit "Create Agency", class: "bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded font-semibold" %>
+        <%= link_to "Cancel", admin_agencies_path, class: "bg-gray-300 hover:bg-gray-400 text-gray-800 px-6 py-2 rounded font-semibold" %>
+      </div>
+    <% end %>
+  </div>
+</div>
