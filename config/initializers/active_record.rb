@@ -3,5 +3,5 @@
 # Log the query sql and time it takes.
 # ActiveRecord.logger = Logger.new(STDOUT) if ENV["RAILS_ENV"] == "development"
 
-# Raise error when a where clause references a column which doesn't exist on the queried table.
-ActiveRecord.raise_in_transactional_callbacks = true
+# Note: ActiveRecord.raise_in_transactional_callbacks is deprecated in Rails 8
+# This behavior is now the default and cannot be configured

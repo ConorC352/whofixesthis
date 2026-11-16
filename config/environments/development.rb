@@ -15,8 +15,8 @@ Rails.application.configure do
   # Log the query sql and time it takes.
   config.active_record.verbose_query_logs = true
 
-  # Raise error when a where clause references a column which doesn't exist on the queried table.
-  config.active_record.raise_in_transactional_callbacks = true
+  # Explicitly set eager_load to false for development
+  config.eager_load = false
 
   # Don't care if the mailer can't send.
   config.action_mailer.raise_delivery_errors = false
