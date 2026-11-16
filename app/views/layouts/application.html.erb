@@ -7,14 +7,7 @@
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
-    <link rel="stylesheet" href="/assets/application.css">
-    <script type="importmap">
-      <%= Rails.application.importmap.to_json %>
-    </script>
-    <script type="module">
-      import "@hotwired/turbo-rails"
-      import * from "@hotwired/stimulus"
-    </script>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_bundler_tags %>
   </head>
 
