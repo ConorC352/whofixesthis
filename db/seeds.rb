@@ -6,12 +6,12 @@ Council.destroy_all
 
 # Create Problem Categories
 categories = [
-  { name: "drainage Issues",         description: "Problems with surface water drainage, sewerage systems, and flooding" },
-  { name: "Pothole & Road Damage",   description: "potholes, cracked pavements, and damaged road surfaces" },
-  { name: "graffiti & Vandalism",    description: "Removal of graffiti and repair of vandalized public property" },
-  { name: "litter & Illegal Dumping",description: "Street cleaning services and reporting of illegal waste disposal" },
-  { name: "Street lighting",         description: "Faulty or missing street lights and public lighting issues" },
-  { name: "parking & Traffic",       description: "parking violations, traffic congestion, and traffic management issues" }
+  { name: "Drainage Issues",          description: "Problems with surface water drainage, sewerage systems, and flooding" },
+  { name: "Pothole & Road Damage",    description: "Potholes, cracked pavements, and damaged road surfaces" },
+  { name: "Graffiti & Vandalism",     description: "Removal of graffiti and repair of vandalized public property" },
+  { name: "Litter & Illegal Dumping", description: "Street cleaning services and reporting of illegal waste disposal" },
+  { name: "Street Lighting",          description: "Faulty or missing street lights and public lighting issues" },
+  { name: "Parking & Traffic",        description: "Parking violations, traffic congestion, and traffic management issues" }
 ]
 
 problem_categories = categories.map { |cat| ProblemCategory.create!(cat) }

@@ -35,8 +35,8 @@ gem "tzinfo-data", platforms: %i[ windows jruby ]
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
 
-# Use Rack CORS for handling Cross-Origin Resource Sharing (CORS)
-# gem "rack-cors"
+# Heroicons SVG icon helper
+gem "heroicons-rails"
 
 # Kamal for deployment
 gem "kamal", ">= 1.0"
