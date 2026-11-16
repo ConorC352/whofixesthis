@@ -1,0 +1,38 @@
+<div class="max-w-4xl mx-auto">
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-3xl font-bold">Councils</h1>
+    <%= link_to "Add Council", new_admin_council_path, class: "bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded font-semibold" %>
+  </div>
+
+  <% if @councils.any? %>
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+      <table class="w-full">
+        <thead class="bg-gray-100 border-b">
+          <tr>
+            <th class="px-6 py-3 text-left font-semibold">Name</th>
+            <th class="px-6 py-3 text-left font-semibold">County</th>
+            <th class="px-6 py-3 text-left font-semibold">Website</th>
+            <th class="px-6 py-3 text-left font-semibold">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @councils.each do |council| %>
+            <tr class="border-b hover:bg-gray-50">
+              <td class="px-6 py-4 font-semibold"><%= council.name %></td>
+              <td class="px-6 py-4"><%= council.county %></td>
+              <td class="px-6 py-4"><%= link_to council.website, council.website, target: "_blank", class: "text-blue-500 hover:underline" %></td>
+              <td class="px-6 py-4">
+                <%= link_to "Edit", edit_admin_council_path(council), class: "text-blue-500 hover:underline mr-4" %>
+                <%= link_to "Delete", admin_council_path(council), data: { turbo_method: :delete, turbo_confirm: "Are you sure?" }, class: "text-red-500 hover:underline" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="bg-yellow-50 border-l-4 border-yellow-500 p-6 rounded">
+      <p class="text-yellow-800">No councils yet. <%= link_to "Create one", new_admin_council_path, class: "font-semibold hover:underline" %></p>
+    </div>
+  <% end %>
+</div>
