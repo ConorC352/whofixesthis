@@ -121,23 +121,25 @@ class ProblemsController < ApplicationController
     end
 
       if @selected_category.present?
-        agencies = Agency.joins(:problem_categories)
-                         .where(problem_categories: { id: @selected_category })
-                         .includes(:council)
-                         .distinct
+        base = Agency.joins(:problem_categories)
+                     .where(problem_categories: { id: @selected_category })
+                     .includes(:council)
+                     .distinct
+
+        national_agencies = base.national
 
         if @matched_county
-          local = agencies.joins(:council).where(councils: { county: @matched_county })
+          local = base.local.joins(:council).where(councils: { county: @matched_county })
           if local.any?
-            @agencies = local
+            @agencies = local + national_agencies.to_a
             @local_filtered = true
           else
-            @agencies = agencies
+            @agencies = base.to_a
             @local_filtered = false
-            @matched_council = nil  # don't claim it's local when it isn't
+            @matched_council = nil
           end
         else
-          @agencies = agencies
+          @agencies = base.to_a
           @local_filtered = false
         end
       end

@@ -19,7 +19,7 @@
           <% @agencies.each do |agency| %>
             <tr class="border-b hover:bg-gray-50">
               <td class="px-6 py-4 font-semibold"><%= agency.name %></td>
-              <td class="px-6 py-4"><%= agency.council.name %></td>
+              <td class="px-6 py-4"><%= agency.national? ? "🇮🇪 National" : agency.council&.name %></td>
               <td class="px-6 py-4"><%= link_to agency.phone, "tel:#{agency.phone}", class: "text-blue-500 hover:underline" %></td>
               <td class="px-6 py-4">
                 <%= link_to "Edit", edit_admin_agency_path(agency), class: "text-blue-500 hover:underline mr-4" %>

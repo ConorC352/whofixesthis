@@ -43,7 +43,7 @@ module Admin
     private
 
     def agency_params
-      params.require(:agency).permit(:name, :description, :phone, :email, :website, :council_id)
+      params.require(:agency).permit(:name, :description, :phone, :email, :website, :council_id, :national)
     end
   end
 end
