@@ -16,14 +16,14 @@
       <nav class="bg-irish text-white px-4 py-3 shadow-lg">
         <div class="max-w-7xl mx-auto flex justify-between items-center">
           <div class="text-2xl font-bold tracking-tight">
-            <%= link_to "WhoFixesThis.ie", root_path, class: "hover:text-irish-light" %>
+            <%= link_to "WhoFixesThis.ie", root_path, class: "text-white hover:text-irish-light" %>
           </div>
           <div class="flex gap-4">
             <% if current_admin %>
-              <%= link_to "Admin", admin_root_path, class: "hover:bg-irish-dark px-3 py-2 rounded" %>
-              <%= link_to "Logout", admin_logout_path, data: { turbo_method: :delete }, class: "hover:bg-irish-dark px-3 py-2 rounded" %>
+              <%= link_to "Admin", admin_root_path, class: "text-white hover:bg-irish-dark hover:text-irish-light px-3 py-2 rounded" %>
+              <%= link_to "Logout", admin_logout_path, data: { turbo_method: :delete }, class: "text-white hover:bg-irish-dark hover:text-irish-light px-3 py-2 rounded" %>
             <% else %>
-              <%= link_to "Admin Login", admin_login_path, class: "hover:bg-irish-dark px-3 py-2 rounded text-irish-light text-sm" %>
+              <%= link_to "Admin Login", admin_login_path, class: "text-white hover:bg-irish-dark hover:text-irish-light px-3 py-2 rounded text-irish-light text-sm" %>
             <% end %>
           </div>
         </div>
