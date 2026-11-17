@@ -27,7 +27,7 @@
       <div class="mb-4 p-4 bg-green-50 rounded-lg border border-green-200">
         <label class="flex items-center gap-3 cursor-pointer">
           <%= form.check_box :national, class: "w-5 h-5 text-green-600", id: "agency_national" %>
-          <span class="font-semibold text-green-900">🇮🇪 National Agency</span>
+          <span class="font-semibold text-green-900 flex items-center gap-2"><%= irish_flag_icon %> National Agency</span>
         </label>
         <p class="text-sm text-green-700 mt-1 ml-8">National bodies appear in results for all counties.</p>
       </div>

@@ -75,7 +75,9 @@
               <div class="flex items-start justify-between mb-1">
                 <h3 class="font-bold text-xl text-irish-darker"><%= agency.name %></h3>
                 <% if agency.national? %>
-                  <span class="ml-3 shrink-0 bg-gray-100 text-gray-600 text-xs font-semibold px-2 py-1 rounded-full">🇮🇪 National Agency</span>
+                  <span class="ml-3 shrink-0 inline-flex items-center gap-1.5 bg-gray-100 text-gray-600 text-xs font-semibold px-2 py-1 rounded-full">
+                    <%= irish_flag_icon %> National Agency
+                  </span>
                 <% end %>
               </div>
               <p class="text-gray-600 mb-4"><%= agency.description %></p>

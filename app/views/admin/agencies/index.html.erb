@@ -19,7 +19,7 @@
           <% @agencies.each do |agency| %>
             <tr class="border-b hover:bg-gray-50">
               <td class="px-6 py-4 font-semibold"><%= agency.name %></td>
-              <td class="px-6 py-4"><%= agency.national? ? "🇮🇪 National" : agency.council&.name %></td>
+              <td class="px-6 py-4"><%= agency.national? ? content_tag(:span, raw("#{irish_flag_icon} National"), class: "inline-flex items-center gap-1") : agency.council&.name %></td>
               <td class="px-6 py-4 text-sm text-gray-600"><%= agency.problem_categories.map(&:name).join(", ").presence || "—" %></td>
               <td class="px-6 py-4">
                 <%= link_to "Edit", edit_admin_agency_path(agency), class: "text-green-600 hover:underline mr-4" %>
