@@ -120,7 +120,14 @@
     return raw.replace(/^Co\.?\s*/i, '').replace(/^County\s*/i, '').trim();
   }
 
-  function showCounty(name) {
+  let selectedCounty = null;
+
+  function resetPanel() {
+    document.getElementById('county-placeholder').classList.remove('hidden');
+    document.getElementById('county-detail').classList.add('hidden');
+  }
+
+  function showCounty(name, isHover) {
     const data = countyStats[name];
     document.getElementById('county-placeholder').classList.add('hidden');
     const detail = document.getElementById('county-detail');
@@ -179,6 +186,7 @@
     }).addTo(map);
 
     let geojsonLayer;
+    selectedCounty = null;
 
     function onEachFeature(feature, layer) {
       const name = normaliseCounty(feature.properties);
@@ -186,21 +194,18 @@
       layer.on({
         mouseover: function(e) {
           e.target.setStyle({ weight: 3, color: '#169b62', fillOpacity: 0.95 });
+          // Show preview in panel on hover
+          if (!selectedCounty) showCounty(name, true);
         },
         mouseout: function(e) {
           geojsonLayer.resetStyle(e.target);
+          if (!selectedCounty) resetPanel();
         },
         click: function(e) {
-          layer.closeTooltip();
-          showCounty(name);
+          selectedCounty = name;
+          showCounty(name, false);
         }
       });
-
-      const data = countyStats[name];
-      const tooltip = data
-        ? `<strong>${name}</strong><br>${data.top[0]?.name || ''}`
-        : `<strong>${name}</strong><br><em>No data yet</em>`;
-      layer.bindTooltip(tooltip, { className: 'county-tooltip', sticky: false });
     }
 
     // Fetch via Rails proxy (avoids browser CORS restrictions)
