@@ -183,8 +183,8 @@
       layer.bindTooltip(tooltip);
     }
 
-    // Load Irish county boundaries from ArcGIS / OSI open data
-    const geojsonUrl = 'https://services1.arcgis.com/eNO7HHeQ3rUcBllm/arcgis/rest/services/Counties_ITM/FeatureServer/0/query?where=1%3D1&outFields=COUNTY&outSR=4326&f=geojson';
+    // Fetch via Rails proxy (avoids browser CORS restrictions)
+    const geojsonUrl = '/stats/counties.geojson';
 
     fetch(geojsonUrl)
       .then(r => r.json())

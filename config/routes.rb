@@ -2,6 +2,7 @@ Rails.application.routes.draw do
   root "problems#index"
 
   get "/stats", to: "stats#index", as: :stats
+  get "/stats/counties.geojson", to: "stats#counties_geojson", as: :counties_geojson
 
   namespace :admin do
     root "dashboard#index"
