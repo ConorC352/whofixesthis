@@ -35,15 +35,20 @@ class StatsController < ApplicationController
 
   # Proxy the GeoJSON server-side to avoid browser CORS restrictions
   def counties_geojson
+    # Clear stale cache so new URLs are tried
+    Rails.cache.delete("ireland_counties_geojson")
+
     geojson = Rails.cache.fetch("ireland_counties_geojson", expires_in: 24.hours) do
       sources = [
-        "https://raw.githubusercontent.com/krlsrk/ireland_counties/master/data/counties.geojson",
-        "https://raw.githubusercontent.com/osm-ie/ireland-data/main/counties.geojson",
+        "https://geodata.ucdavis.edu/gadm/gadm4.1/json/gadm41_IRL_1.json",
+        "https://raw.githubusercontent.com/deldersveld/topojson/master/countries/ireland/ireland-counties.json",
       ]
       sources.lazy.map { |url|
         begin
-          URI.open(url, read_timeout: 10).read
-        rescue StandardError
+          Rails.logger.info "Fetching county GeoJSON from #{url}"
+          URI.open(url, read_timeout: 15, "User-Agent" => "WhoFixesThis/1.0").read
+        rescue StandardError => e
+          Rails.logger.warn "GeoJSON fetch failed: #{e.message}"
           nil
         end
       }.find(&:itself)

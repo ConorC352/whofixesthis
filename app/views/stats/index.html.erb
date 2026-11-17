@@ -100,9 +100,10 @@
   }
 
   // Normalise GeoJSON property to our county name
+  // Handles GADM (NAME_1), OSI (COUNTY), and other common formats
   function normaliseCounty(props) {
-    const raw = props.NAME_TAG || props.COUNTY || props.name || props.NAME || props.county || '';
-    return raw.replace(/^Co\.?\s*/i, '').trim();
+    const raw = props.NAME_1 || props.NAME_TAG || props.COUNTY || props.name || props.NAME || props.county || '';
+    return raw.replace(/^Co\.?\s*/i, '').replace(/^County\s*/i, '').trim();
   }
 
   function showCounty(name) {
