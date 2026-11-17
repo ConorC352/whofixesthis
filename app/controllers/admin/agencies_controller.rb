@@ -1,35 +1,41 @@
 module Admin
   class AgenciesController < ApplicationController
     def index
-      @agencies = Agency.all
+      @agencies = Agency.all.includes(:council, :problem_categories)
     end
 
     def new
       @agency = Agency.new
-      @councils = Council.all
+      @councils = Council.all.order(:name)
+      @categories = ProblemCategory.all.order(:name)
     end
 
     def create
       @agency = Agency.new(agency_params)
       if @agency.save
+        sync_categories(@agency)
         redirect_to admin_agencies_path, notice: "Agency created successfully"
       else
-        @councils = Council.all
+        @councils = Council.all.order(:name)
+        @categories = ProblemCategory.all.order(:name)
         render :new, status: :unprocessable_entity
       end
     end
 
     def edit
       @agency = Agency.find(params[:id])
-      @councils = Council.all
+      @councils = Council.all.order(:name)
+      @categories = ProblemCategory.all.order(:name)
     end
 
     def update
       @agency = Agency.find(params[:id])
       if @agency.update(agency_params)
+        sync_categories(@agency)
         redirect_to admin_agencies_path, notice: "Agency updated successfully"
       else
-        @councils = Council.all
+        @councils = Council.all.order(:name)
+        @categories = ProblemCategory.all.order(:name)
         render :edit, status: :unprocessable_entity
       end
     end
@@ -44,6 +50,14 @@ module Admin
 
     def agency_params
       params.require(:agency).permit(:name, :description, :phone, :email, :website, :council_id, :national)
+    end
+
+    def sync_categories(agency)
+      selected_ids = (params[:category_ids] || []).map(&:to_i).select(&:positive?)
+      agency.agency_category_mappings.destroy_all
+      selected_ids.each do |cat_id|
+        agency.agency_category_mappings.create!(problem_category_id: cat_id)
+      end
     end
   end
 end

@@ -10,8 +10,8 @@
         <thead class="bg-gray-100 border-b">
           <tr>
             <th class="px-6 py-3 text-left font-semibold">Name</th>
-            <th class="px-6 py-3 text-left font-semibold">Council</th>
-            <th class="px-6 py-3 text-left font-semibold">Phone</th>
+            <th class="px-6 py-3 text-left font-semibold">Council / Type</th>
+            <th class="px-6 py-3 text-left font-semibold">Categories</th>
             <th class="px-6 py-3 text-left font-semibold">Actions</th>
           </tr>
         </thead>
@@ -20,9 +20,9 @@
             <tr class="border-b hover:bg-gray-50">
               <td class="px-6 py-4 font-semibold"><%= agency.name %></td>
               <td class="px-6 py-4"><%= agency.national? ? "🇮🇪 National" : agency.council&.name %></td>
-              <td class="px-6 py-4"><%= link_to agency.phone, "tel:#{agency.phone}", class: "text-blue-500 hover:underline" %></td>
+              <td class="px-6 py-4 text-sm text-gray-600"><%= agency.problem_categories.map(&:name).join(", ").presence || "—" %></td>
               <td class="px-6 py-4">
-                <%= link_to "Edit", edit_admin_agency_path(agency), class: "text-blue-500 hover:underline mr-4" %>
+                <%= link_to "Edit", edit_admin_agency_path(agency), class: "text-green-600 hover:underline mr-4" %>
                 <%= link_to "Delete", admin_agency_path(agency), data: { turbo_method: :delete, turbo_confirm: "Are you sure?" }, class: "text-red-500 hover:underline" %>
               </td>
             </tr>

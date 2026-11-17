@@ -53,6 +53,20 @@
         <%= form.url_field :website, class: "w-full border rounded px-4 py-2 focus:outline-none focus:border-green-500" %>
       </div>
 
+      <div class="mb-6">
+        <p class="block font-semibold mb-3">Problem Categories <span class="text-red-500">*</span></p>
+        <div class="grid grid-cols-2 gap-2">
+          <% @categories.each do |cat| %>
+            <label class="flex items-center gap-2 p-2 border rounded hover:bg-green-50 cursor-pointer">
+              <input type="checkbox" name="category_ids[]" value="<%= cat.id %>"
+                     class="w-4 h-4 text-green-600"
+                     <%= @agency.problem_categories.include?(cat) ? "checked" : "" %>>
+              <span class="text-sm"><%= cat.name %></span>
+            </label>
+          <% end %>
+        </div>
+      </div>
+
       <div class="flex gap-4">
         <%= form.submit "Update Agency", class: "bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded font-semibold" %>
         <%= link_to "Cancel", admin_agencies_path, class: "bg-gray-300 hover:bg-gray-400 text-gray-800 px-6 py-2 rounded font-semibold" %>
