@@ -188,7 +188,7 @@
   let geojsonLayer;
   let selectedLayer = null;
 
-  const hoverStyle    = { weight: 2.5, color: '#169b62', fillOpacity: 0.95 };
+  const hoverStyle    = { weight: 2, color: '#169b62', fillOpacity: 0.95 };
   const selectedStyle = { weight: 2.5, color: '#0d5c3a', fillOpacity: 1 };
 
   function onEachFeature(feature, layer) {
@@ -199,7 +199,6 @@
         if (e.target !== selectedLayer) {
           e.target.setStyle(hoverStyle);
         }
-        e.target.bringToFront();  // fixes uneven border widths
         if (!selectedCounty) showCounty(name, true);
       },
       mouseout: function(e) {
@@ -209,13 +208,11 @@
         if (!selectedCounty) resetPanel();
       },
       click: function(e) {
-        // Deselect previous
         if (selectedLayer && selectedLayer !== e.target) {
           geojsonLayer.resetStyle(selectedLayer);
         }
         selectedLayer = e.target;
         selectedLayer.setStyle(selectedStyle);
-        selectedLayer.bringToFront();
         selectedCounty = name;
         showCounty(name, false);
       }
