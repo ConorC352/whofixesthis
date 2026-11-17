@@ -97,6 +97,11 @@
                     <a href="<%= agency.website %>" target="_blank" class="text-irish hover:underline"><%= agency.website %></a>
                   </p>
                 <% end %>
+                <% if agency.twitter_url.present? %>
+                  <p><span class="font-semibold">X / Twitter:</span>
+                    <a href="<%= agency.twitter_url %>" target="_blank" class="text-irish hover:underline"><%= agency.twitter_url %></a>
+                  </p>
+                <% end %>
               </div>
 
               <div class="flex gap-3 flex-wrap">
@@ -114,6 +119,12 @@
                   <a href="<%= agency.website %>" target="_blank" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-5 py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
                     <%= heroicon "globe-alt", variant: :outline, options: { class: "w-4 h-4" } %>
                     Website
+                  </a>
+                <% end %>
+                <% if agency.twitter_url.present? %>
+                  <a href="<%= agency.twitter_url %>" target="_blank" class="bg-black hover:bg-gray-800 text-white px-5 py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
+                    <%= x_icon %>
+                    Post on X
                   </a>
                 <% end %>
               </div>
