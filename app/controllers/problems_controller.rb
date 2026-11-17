@@ -97,57 +97,62 @@ class ProblemsController < ApplicationController
 
   def index
     @eircode = params[:eircode].to_s.strip.upcase
-    @selected_category = params[:category_id]
     @categories = ProblemCategory.all
-    @agencies = []
     @matched_county = nil
     @matched_council = nil
+    @eircode_unmatched = false
 
     if @eircode.present?
       routing_key = @eircode.gsub(/\s+/, "")[0..2]
       @matched_county = EIRCODE_TO_COUNTY[routing_key]
 
-    if @matched_county
-      @matched_council = Council.find_by(county: @matched_county)
-      @eircode_unmatched = false
-      # Precompute location-aware counts for category cards
-      @category_counts = @categories.each_with_object({}) do |cat, h|
-        local = cat.agencies.joins(:council).where(councils: { county: @matched_county }).count
-        h[cat.id] = local > 0 ? local : cat.agencies.count
-      end
-    else
-      @eircode_unmatched = true
-      @category_counts = {}
-    end
-
-      if @selected_category.present?
-        base = Agency.joins(:problem_categories)
-                     .where(problem_categories: { id: @selected_category })
-                     .includes(:council)
-                     .distinct
-
-        national_agencies = base.national
-
-        if @matched_county
-          local = base.local.joins(:council).where(councils: { county: @matched_county })
-          if local.any?
-            @agencies = local + national_agencies.to_a
-            @local_filtered = true
-          else
-            @agencies = base.to_a
-            @local_filtered = false
-            @matched_council = nil
-          end
-        else
-          @agencies = base.to_a
-          @local_filtered = false
+      if @matched_county
+        @matched_council = Council.find_by(county: @matched_county)
+        @category_counts = @categories.each_with_object({}) do |cat, h|
+          local = cat.agencies.joins(:council).where(councils: { county: @matched_county }).count
+          national = cat.agencies.where(national: true).count
+          h[cat.id] = local + national
         end
+      else
+        @eircode_unmatched = true
+        @category_counts = {}
       end
     end
   end
 
   def show
     @category = ProblemCategory.find(params[:id])
-    @agencies = @category.agencies
+    @eircode = params[:eircode].to_s.strip.upcase
+    @matched_county = nil
+    @matched_council = nil
+    @local_filtered = false
+    @eircode_unmatched = false
+
+    if @eircode.present?
+      routing_key = @eircode.gsub(/\s+/, "")[0..2]
+      @matched_county = EIRCODE_TO_COUNTY[routing_key]
+      @matched_council = Council.find_by(county: @matched_county) if @matched_county
+      @eircode_unmatched = !@matched_county
+    end
+
+    base = Agency.joins(:problem_categories)
+                 .where(problem_categories: { id: @category.id })
+                 .includes(:council)
+                 .distinct
+
+    national_agencies = base.national
+
+    if @matched_county
+      local = base.local.joins(:council).where(councils: { county: @matched_county })
+      if local.any?
+        @agencies = local.to_a + national_agencies.to_a
+        @local_filtered = true
+      else
+        @agencies = base.to_a
+        @matched_council = nil
+      end
+    else
+      @agencies = base.to_a
+    end
   end
 end

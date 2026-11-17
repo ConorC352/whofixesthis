@@ -1,4 +1,4 @@
-﻿<div class="max-w-2xl mx-auto">
+<div class="max-w-2xl mx-auto">
   <div class="text-center mb-10">
     <h1 class="text-5xl font-bold text-irish mb-3">Who Fixes This?</h1>
     <p class="text-xl text-gray-500">Find the right Irish government body for your problem.</p>
@@ -40,11 +40,11 @@
       <p class="text-gray-600 mb-5">Select a problem category to find Irish agencies and councils that can help you.</p>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <% @categories.each do |category| %>
-          <%= link_to root_path(eircode: @eircode, category_id: category.id),
-                class: "block bg-gradient-to-br from-irish-lighter to-irish-light border-2 rounded-xl p-6 hover:shadow-lg transition-shadow #{ @selected_category.to_s == category.id.to_s ? 'border-irish ring-2 ring-irish' : 'border-irish' }" do %>
+          <%= link_to problem_path(category, eircode: @eircode),
+                class: "block bg-gradient-to-br from-irish-lighter to-irish-light border-2 border-irish rounded-xl p-6 hover:shadow-lg hover:border-irish-dark transition-all" do %>
             <h3 class="font-bold text-lg text-irish-darker mb-2"><%= category.name %></h3>
             <p class="text-gray-700 text-sm mb-4"><%= category.description %></p>
-            <% count = @category_counts[category.id] || category.agencies.count %>
+            <% count = @category_counts&.fetch(category.id, nil) || category.agencies.count %>
             <span class="inline-block bg-irish text-white px-3 py-1 rounded text-sm font-semibold">
               <%= count %> <%= 'agency'.pluralize(count) %>
             </span>
@@ -52,92 +52,5 @@
         <% end %>
       </div>
     </div>
-
-    <%# Step 3: Results %>
-    <% if @selected_category.present? %>
-      <% if @agencies.any? %>
-        <% category_name = ProblemCategory.find(@selected_category).name %>
-        <div class="space-y-4">
-          <h2 class="text-2xl font-bold text-irish-dark">
-            <%= category_name %>
-            <% if @matched_council.present? %>
-              <span class="block text-base font-normal text-gray-500 mt-1"><%= @matched_council.name %></span>
-            <% elsif @matched_county.present? && !@local_filtered %>
-              <span class="flex items-center gap-1 text-base font-normal text-amber-600 mt-1">
-                <%= heroicon "exclamation-triangle", variant: :solid, options: { class: "w-4 h-4 shrink-0" } %>
-                No local agencies found for <%= @matched_county %> — showing national agencies
-              </span>
-            <% end %>
-          </h2>
-
-          <% @agencies.each do |agency| %>
-            <div class="bg-white rounded-2xl shadow-md p-6 border-l-4 <%= agency.national? ? 'border-gray-400' : 'border-irish' %>">
-              <div class="flex items-start justify-between mb-1">
-                <h3 class="font-bold text-xl text-irish-darker"><%= agency.name %></h3>
-                <% if agency.national? %>
-                  <span class="ml-3 shrink-0 inline-flex items-center gap-1.5 bg-gray-100 text-gray-600 text-xs font-semibold px-2 py-1 rounded-full">
-                    <%= irish_flag_icon %> National Agency
-                  </span>
-                <% end %>
-              </div>
-              <p class="text-gray-600 mb-4"><%= agency.description %></p>
-
-              <div class="bg-gray-50 rounded-lg p-4 mb-4 space-y-2 text-sm">
-                <% if agency.council.present? %>
-                  <p><span class="font-semibold">Council:</span> <%= agency.council.name %></p>
-                <% end %>
-                <p><span class="font-semibold">Phone:</span>
-                  <a href="tel:<%= agency.phone %>" class="text-irish hover:underline"><%= agency.phone %></a>
-                </p>
-                <% if agency.email.present? %>
-                  <p><span class="font-semibold">Email:</span>
-                    <a href="mailto:<%= agency.email %>" class="text-irish hover:underline"><%= agency.email %></a>
-                  </p>
-                <% end %>
-                <% if agency.website.present? %>
-                  <p><span class="font-semibold">Website:</span>
-                    <a href="<%= agency.website %>" target="_blank" class="text-irish hover:underline"><%= agency.website %></a>
-                  </p>
-                <% end %>
-                <% if agency.twitter_url.present? %>
-                  <p><span class="font-semibold">X / Twitter:</span>
-                    <a href="<%= agency.twitter_url %>" target="_blank" class="text-irish hover:underline"><%= agency.twitter_url %></a>
-                  </p>
-                <% end %>
-              </div>
-
-              <div class="flex gap-3 flex-wrap">
-                <a href="tel:<%= agency.phone %>" class="bg-irish hover:bg-irish text-white px-5 py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
-                  <%= heroicon "phone", variant: :solid, options: { class: "w-4 h-4" } %>
-                  Call
-                </a>
-                <% if agency.email.present? %>
-                  <a href="mailto:<%= agency.email %>" class="bg-irish hover:bg-irish-dark text-white px-5 py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
-                    <%= heroicon "envelope", variant: :solid, options: { class: "w-4 h-4" } %>
-                    Email
-                  </a>
-                <% end %>
-                <% if agency.website.present? %>
-                  <a href="<%= agency.website %>" target="_blank" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-5 py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
-                    <%= heroicon "globe-alt", variant: :outline, options: { class: "w-4 h-4" } %>
-                    Website
-                  </a>
-                <% end %>
-                <% if agency.twitter_url.present? %>
-                  <a href="<%= agency.twitter_url %>" target="_blank" class="bg-black hover:bg-gray-800 text-white px-5 py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
-                    <%= x_icon %>
-                    Post on X
-                  </a>
-                <% end %>
-              </div>
-            </div>
-          <% end %>
-        </div>
-      <% else %>
-        <div class="bg-yellow-50 border-l-4 border-yellow-500 p-6 rounded-xl">
-          <p class="text-yellow-800">No agencies found for this category in your area. <%= link_to "Try a different category", root_path(eircode: @eircode), class: "font-semibold underline" %></p>
-        </div>
-      <% end %>
-    <% end %>
   <% end %>
 </div>
