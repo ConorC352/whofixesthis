@@ -185,35 +185,34 @@
       maxZoom: 10
     }).addTo(map);
 
+    // Overlay layers for highlights — added after data layer so always on top
+    const hoverOverlay    = L.geoJSON(null, { style: () => ({ weight: 2.5, color: '#169b62', fill: false }) });
+    const selectedOverlay = L.geoJSON(null, { style: () => ({ weight: 3,   color: '#0d5c3a', fill: false }) });
+
   let geojsonLayer;
   let selectedLayer = null;
-
-  const hoverStyle    = { weight: 2, color: '#169b62', fillOpacity: 0.95 };
-  const selectedStyle = { weight: 2.5, color: '#0d5c3a', fillOpacity: 1 };
 
   function onEachFeature(feature, layer) {
     const name = normaliseCounty(feature.properties);
 
     layer.on({
-      mouseover: function(e) {
-        if (e.target !== selectedLayer) {
-          e.target.setStyle(hoverStyle);
+      mouseover: function() {
+        if (layer !== selectedLayer) {
+          hoverOverlay.clearLayers();
+          hoverOverlay.addData(feature);
         }
         if (!selectedCounty) showCounty(name, true);
       },
-      mouseout: function(e) {
-        if (e.target !== selectedLayer) {
-          geojsonLayer.resetStyle(e.target);
-        }
+      mouseout: function() {
+        hoverOverlay.clearLayers();
         if (!selectedCounty) resetPanel();
       },
-      click: function(e) {
-        if (selectedLayer && selectedLayer !== e.target) {
-          geojsonLayer.resetStyle(selectedLayer);
-        }
-        selectedLayer = e.target;
-        selectedLayer.setStyle(selectedStyle);
+      click: function() {
+        hoverOverlay.clearLayers();
+        selectedLayer = layer;
         selectedCounty = name;
+        selectedOverlay.clearLayers();
+        selectedOverlay.addData(feature);
         showCounty(name, false);
       }
     });
@@ -226,6 +225,9 @@
       .then(r => r.json())
       .then(data => {
         geojsonLayer = L.geoJSON(data, { style, onEachFeature }).addTo(map);
+        // Add overlay layers after data so they render on top
+        hoverOverlay.addTo(map);
+        selectedOverlay.addTo(map);
         map.fitBounds(geojsonLayer.getBounds(), { padding: [20, 20], maxZoom: 8 });
       })
       .catch(() => {
