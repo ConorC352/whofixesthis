@@ -1,0 +1,70 @@
+<div class="max-w-4xl mx-auto">
+  <div class="mb-8">
+    <h1 class="text-4xl font-bold text-irish-dark mb-2">Issue Trends</h1>
+    <p class="text-gray-500">Based on <%= number_with_delimiter(@total_lookups) %> anonymous lookups — no personal data is ever collected.</p>
+  </div>
+
+  <%# National top categories %>
+  <div class="bg-white rounded-2xl shadow-md p-8 mb-8">
+    <h2 class="text-xl font-bold text-gray-800 mb-6">Most Looked-Up Issues — Nationwide</h2>
+    <% if @national_top.any? %>
+      <% max = @national_top.values.first.to_f %>
+      <div class="space-y-4">
+        <% @national_top.each_with_index do |(cat_id, count), i| %>
+          <% cat = @categories[cat_id] %>
+          <% next unless cat %>
+          <div class="flex items-center gap-4">
+            <span class="text-2xl font-bold text-irish w-8">#<%= i + 1 %></span>
+            <div class="flex-1">
+              <div class="flex justify-between mb-1">
+                <span class="font-semibold text-gray-800"><%= cat.name %></span>
+                <span class="text-gray-500 text-sm"><%= number_with_delimiter(count) %> lookups</span>
+              </div>
+              <div class="bg-gray-100 rounded-full h-3">
+                <div class="bg-irish rounded-full h-3 transition-all" style="width: <%= (count / max * 100).round %>%"></div>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-gray-400 italic">No data yet — will populate as people use the site.</p>
+    <% end %>
+  </div>
+
+  <%# By county %>
+  <div class="mb-6">
+    <h2 class="text-xl font-bold text-gray-800 mb-6">Top Issues by County</h2>
+    <% if @county_top.any? %>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <% @county_top.each do |county, top_cats| %>
+          <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+            <div class="flex items-center gap-2 mb-3">
+              <%= irish_flag_icon(css_class: "w-5 h-4 rounded-sm shrink-0") %>
+              <h3 class="font-bold text-gray-800"><%= county %></h3>
+              <% total = @county_totals[county] || 0 %>
+              <span class="ml-auto text-xs text-gray-400"><%= number_with_delimiter(total) %></span>
+            </div>
+            <ol class="space-y-1">
+              <% top_cats.each_with_index do |(cat_id, count), i| %>
+                <% cat = @categories[cat_id] %>
+                <% next unless cat %>
+                <li class="flex items-center gap-2 text-sm">
+                  <span class="text-irish font-bold w-4">#<%= i + 1 %></span>
+                  <span class="text-gray-700 truncate"><%= cat.name %></span>
+                  <span class="ml-auto text-gray-400 shrink-0"><%= number_with_delimiter(count) %></span>
+                </li>
+              <% end %>
+            </ol>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-gray-400 italic">No county data yet.</p>
+    <% end %>
+  </div>
+
+  <p class="text-xs text-gray-400 text-center mt-8">
+    Data is anonymised — only county and issue type are recorded, never Eircodes or personal details.
+  </p>
+</div>

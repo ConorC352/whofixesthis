@@ -1,6 +1,8 @@
 Rails.application.routes.draw do
   root "problems#index"
 
+  get "/stats", to: "stats#index", as: :stats
+
   namespace :admin do
     root "dashboard#index"
 

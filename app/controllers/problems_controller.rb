@@ -151,6 +151,8 @@ class ProblemsController < ApplicationController
         @agencies = base.to_a
         @matched_council = nil
       end
+      # Track anonymous lookup (county + category only, no Eircode stored)
+      Lookup.create(county: @matched_county, problem_category: @category)
     else
       @agencies = base.to_a
     end
