@@ -185,28 +185,42 @@
       maxZoom: 10
     }).addTo(map);
 
-    let geojsonLayer;
-    selectedCounty = null;
+  let geojsonLayer;
+  let selectedLayer = null;
 
-    function onEachFeature(feature, layer) {
-      const name = normaliseCounty(feature.properties);
+  const hoverStyle    = { weight: 2.5, color: '#169b62', fillOpacity: 0.95 };
+  const selectedStyle = { weight: 2.5, color: '#0d5c3a', fillOpacity: 1 };
 
-      layer.on({
-        mouseover: function(e) {
-          e.target.setStyle({ weight: 3, color: '#169b62', fillOpacity: 0.95 });
-          // Show preview in panel on hover
-          if (!selectedCounty) showCounty(name, true);
-        },
-        mouseout: function(e) {
-          geojsonLayer.resetStyle(e.target);
-          if (!selectedCounty) resetPanel();
-        },
-        click: function(e) {
-          selectedCounty = name;
-          showCounty(name, false);
+  function onEachFeature(feature, layer) {
+    const name = normaliseCounty(feature.properties);
+
+    layer.on({
+      mouseover: function(e) {
+        if (e.target !== selectedLayer) {
+          e.target.setStyle(hoverStyle);
         }
-      });
-    }
+        e.target.bringToFront();  // fixes uneven border widths
+        if (!selectedCounty) showCounty(name, true);
+      },
+      mouseout: function(e) {
+        if (e.target !== selectedLayer) {
+          geojsonLayer.resetStyle(e.target);
+        }
+        if (!selectedCounty) resetPanel();
+      },
+      click: function(e) {
+        // Deselect previous
+        if (selectedLayer && selectedLayer !== e.target) {
+          geojsonLayer.resetStyle(selectedLayer);
+        }
+        selectedLayer = e.target;
+        selectedLayer.setStyle(selectedStyle);
+        selectedLayer.bringToFront();
+        selectedCounty = name;
+        showCounty(name, false);
+      }
+    });
+  }
 
     // Fetch via Rails proxy (avoids browser CORS restrictions)
     const geojsonUrl = '/stats/counties.geojson';
