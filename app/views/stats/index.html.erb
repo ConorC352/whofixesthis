@@ -1,3 +1,8 @@
+<% content_for :head do %>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV/XN/WLs=" crossorigin=""></script>
+<% end %>
+
 <div class="max-w-4xl mx-auto">
   <div class="mb-8">
     <h1 class="text-4xl font-bold text-irish-dark mb-2">Issue Trends</h1>
@@ -21,7 +26,7 @@
                 <span class="text-gray-500 text-sm"><%= number_with_delimiter(count) %> lookups</span>
               </div>
               <div class="bg-gray-100 rounded-full h-3">
-                <div class="bg-irish rounded-full h-3 transition-all" style="width: <%= (count / max * 100).round %>%"></div>
+                <div class="bg-irish rounded-full h-3" style="width: <%= (count / max * 100).round %>%"></div>
               </div>
             </div>
           </div>
@@ -32,39 +37,161 @@
     <% end %>
   </div>
 
-  <%# By county %>
-  <div class="mb-6">
-    <h2 class="text-xl font-bold text-gray-800 mb-6">Top Issues by County</h2>
-    <% if @county_top.any? %>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <% @county_top.each do |county, top_cats| %>
-          <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
-            <div class="flex items-center gap-2 mb-3">
-              <%= irish_flag_icon(css_class: "w-5 h-4 rounded-sm shrink-0") %>
-              <h3 class="font-bold text-gray-800"><%= county %></h3>
-              <% total = @county_totals[county] || 0 %>
-              <span class="ml-auto text-xs text-gray-400"><%= number_with_delimiter(total) %></span>
-            </div>
-            <ol class="space-y-1">
-              <% top_cats.each_with_index do |(cat_id, count), i| %>
-                <% cat = @categories[cat_id] %>
-                <% next unless cat %>
-                <li class="flex items-center gap-2 text-sm">
-                  <span class="text-irish font-bold w-4">#<%= i + 1 %></span>
-                  <span class="text-gray-700 truncate"><%= cat.name %></span>
-                  <span class="ml-auto text-gray-400 shrink-0"><%= number_with_delimiter(count) %></span>
-                </li>
-              <% end %>
-            </ol>
+  <%# Interactive county map %>
+  <div class="bg-white rounded-2xl shadow-md p-8 mb-8">
+    <h2 class="text-xl font-bold text-gray-800 mb-2">Top Issues by County</h2>
+    <p class="text-gray-500 text-sm mb-6">Click any county to see its most reported issues.</p>
+
+    <div class="flex flex-col lg:flex-row gap-6">
+      <%# Map %>
+      <div id="ireland-map" class="rounded-xl overflow-hidden border border-gray-100 lg:flex-1" style="height: 480px; min-width: 0;"></div>
+
+      <%# County detail panel %>
+      <div id="county-panel" class="lg:w-64 flex-shrink-0">
+        <div id="county-placeholder" class="h-full flex flex-col items-center justify-center text-gray-400 py-12 lg:py-0">
+          <%= heroicon "cursor-arrow-rays", variant: :outline, options: { class: "w-12 h-12 mb-3 text-gray-300" } %>
+          <p class="text-sm text-center">Click a county on the map to see its top issues</p>
+        </div>
+
+        <div id="county-detail" class="hidden">
+          <div class="flex items-center gap-2 mb-4">
+            <%= irish_flag_icon(css_class: "w-6 h-5 rounded-sm shrink-0") %>
+            <h3 id="county-name" class="text-xl font-bold text-irish-dark"></h3>
           </div>
-        <% end %>
+          <p id="county-total" class="text-sm text-gray-500 mb-4"></p>
+          <ol id="county-issues" class="space-y-3"></ol>
+          <div class="mt-6">
+            <%= link_to "Report an issue here →", root_path, id: "county-report-link",
+                  class: "inline-block bg-irish hover:bg-irish-dark text-white px-4 py-2 rounded-lg text-sm font-semibold" %>
+          </div>
+        </div>
       </div>
-    <% else %>
-      <p class="text-gray-400 italic">No county data yet.</p>
-    <% end %>
+    </div>
   </div>
 
-  <p class="text-xs text-gray-400 text-center mt-8">
+  <p class="text-xs text-gray-400 text-center mt-4">
     Data is anonymised — only county and issue type are recorded, never Eircodes or personal details.
   </p>
 </div>
+
+<script>
+(function() {
+  // County stats from Rails
+  const countyStats = <%= raw @county_map_json %>;
+
+  // Max lookups for choropleth scaling
+  const maxTotal = Math.max(...Object.values(countyStats).map(d => d.total), 1);
+
+  function getColor(county) {
+    const data = countyStats[county];
+    if (!data) return '#e5e7eb';
+    const intensity = data.total / maxTotal;
+    // Scale from light to dark irish green
+    const lightness = Math.round(85 - intensity * 55);
+    return `hsl(150, 65%, ${lightness}%)`;
+  }
+
+  function style(feature) {
+    const name = normaliseCounty(feature.properties);
+    return {
+      fillColor: getColor(name),
+      weight: 1.5,
+      opacity: 1,
+      color: 'white',
+      fillOpacity: 0.85
+    };
+  }
+
+  // Normalise GeoJSON property to our county name
+  function normaliseCounty(props) {
+    const raw = props.NAME_TAG || props.COUNTY || props.name || props.NAME || props.county || '';
+    return raw.replace(/^Co\.?\s*/i, '').trim();
+  }
+
+  function showCounty(name) {
+    const data = countyStats[name];
+    document.getElementById('county-placeholder').classList.add('hidden');
+    const detail = document.getElementById('county-detail');
+    detail.classList.remove('hidden');
+
+    document.getElementById('county-name').textContent = name;
+    document.getElementById('county-total').textContent =
+      data ? `${data.total.toLocaleString()} total lookups` : 'No data yet';
+
+    const list = document.getElementById('county-issues');
+    list.innerHTML = '';
+    if (data && data.top.length) {
+      data.top.forEach((item, i) => {
+        const li = document.createElement('li');
+        li.className = 'flex items-start gap-3 p-3 bg-gray-50 rounded-lg';
+        li.innerHTML = `
+          <span class="text-irish font-bold text-lg w-6 shrink-0">#${i+1}</span>
+          <div class="flex-1">
+            <p class="font-semibold text-gray-800 text-sm leading-tight">${item.name}</p>
+            <p class="text-gray-400 text-xs mt-0.5">${item.count.toLocaleString()} lookups</p>
+          </div>`;
+        list.appendChild(li);
+      });
+    } else {
+      list.innerHTML = '<li class="text-gray-400 text-sm italic">No data yet for this county.</li>';
+    }
+  }
+
+  // Wait for Leaflet to be available
+  document.addEventListener('DOMContentLoaded', function() {
+    if (typeof L === 'undefined') return;
+
+    const map = L.map('ireland-map', {
+      center: [53.1, -8.1],
+      zoom: 6,
+      zoomControl: true,
+      scrollWheelZoom: false
+    });
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© <a href="https://openstreetmap.org">OpenStreetMap</a> contributors',
+      maxZoom: 10
+    }).addTo(map);
+
+    let geojsonLayer;
+
+    function onEachFeature(feature, layer) {
+      const name = normaliseCounty(feature.properties);
+
+      layer.on({
+        mouseover: function(e) {
+          e.target.setStyle({ weight: 3, color: '#169b62', fillOpacity: 0.95 });
+        },
+        mouseout: function(e) {
+          geojsonLayer.resetStyle(e.target);
+        },
+        click: function() {
+          showCounty(name);
+        }
+      });
+
+      const data = countyStats[name];
+      const tooltip = data
+        ? `<strong>${name}</strong><br>${data.top[0]?.name || ''}`
+        : `<strong>${name}</strong><br><em>No data yet</em>`;
+      layer.bindTooltip(tooltip);
+    }
+
+    // Load Irish county boundaries from ArcGIS / OSI open data
+    const geojsonUrl = 'https://services1.arcgis.com/eNO7HHeQ3rUcBllm/arcgis/rest/services/Counties_ITM/FeatureServer/0/query?where=1%3D1&outFields=COUNTY&outSR=4326&f=geojson';
+
+    fetch(geojsonUrl)
+      .then(r => r.json())
+      .then(data => {
+        geojsonLayer = L.geoJSON(data, { style, onEachFeature }).addTo(map);
+        map.fitBounds(geojsonLayer.getBounds(), { padding: [10, 10] });
+      })
+      .catch(() => {
+        document.getElementById('ireland-map').innerHTML =
+          '<div class="flex items-center justify-center h-full text-gray-400 text-sm p-8 text-center">' +
+          'Map data temporarily unavailable. See county cards below.</div>';
+      });
+  });
+})();
+</script>
+

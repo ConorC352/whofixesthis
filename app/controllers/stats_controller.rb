@@ -11,13 +11,26 @@ class StatsController < ApplicationController
 
     @national_top = Lookup.national_top(limit: 6)
 
-    # Top category per county (for the county cards)
+    # Build per-county stats for both the map JS and the grid fallback
     @county_top = {}
+    county_map_data = {}
+
     COUNTIES_ORDERED.each do |county|
       top = Lookup.top_categories_for(county, limit: 3)
-      @county_top[county] = top if top.any?
+      next unless top.any?
+
+      @county_top[county] = top
+      total = Lookup.where(county: county).count
+
+      county_map_data[county] = {
+        total: total,
+        top: top.map { |cat_id, count|
+          { name: @categories[cat_id]&.name, count: count }
+        }.compact
+      }
     end
 
     @county_totals = Lookup.county_totals
+    @county_map_json = county_map_data.to_json
   end
 end
