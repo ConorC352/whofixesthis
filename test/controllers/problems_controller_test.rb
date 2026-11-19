@@ -17,7 +17,7 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
   test "entering eircode reveals category list" do
     get root_path, params: { eircode: "D01 X2Y3" }
     assert_response :success
-    assert_select "h2", text: /What.*problem/i
+    assert_select "p", text: /Select a problem category/
     assert_select "a", text: /Pothole/
   end
 
@@ -36,15 +36,43 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
 
   test "selecting a category with valid eircode shows local agencies" do
     category = problem_categories(:potholes)
-    get root_path, params: { eircode: "D01 X2Y3", category_id: category.id }
+    get problem_path(category), params: { eircode: "D01 X2Y3" }
     assert_response :success
-    assert_select "h3", text: /Dublin City Council Roads/
+    assert_select "h2", text: /Dublin City Council Roads/
   end
 
   test "selecting a category with no agencies shows message" do
     empty_category = ProblemCategory.create!(name: "Empty Category", description: "No agencies yet")
-    get root_path, params: { eircode: "D01 X2Y3", category_id: empty_category.id }
+    get problem_path(empty_category), params: { eircode: "D01 X2Y3" }
     assert_response :success
+    assert_select "p", text: /No agencies found/
+  end
+
+  test "only national agencies are shown when no local agencies exist for the council" do
+    category = problem_categories(:potholes)
+    national = Agency.create!(
+      name: "National Pothole Agency",
+      description: "Handles potholes nationally",
+      phone: "1800 000 000",
+      national: true
+    )
+    category.agencies << national
+
+    get problem_path(category), params: { eircode: "T12 X2Y3" }
+
+    assert_response :success
+    assert_select "p", text: /No local agencies found/
+    assert_select "h2", text: /National Pothole Agency/
+    assert_select "h2", text: /Dublin City Council Roads/, count: 0
+  end
+
+  test "no agencies are shown when neither local nor national agencies exist for the council" do
+    category = problem_categories(:potholes)
+
+    get problem_path(category), params: { eircode: "T12 X2Y3" }
+
+    assert_response :success
+    assert_select "h2", text: /Dublin City Council Roads/, count: 0
     assert_select "p", text: /No agencies found/
   end
 end

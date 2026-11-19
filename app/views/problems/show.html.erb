@@ -69,12 +69,12 @@
           </div>
 
           <div class="flex gap-3 flex-wrap">
-            <a href="tel:<%= agency.phone %>" class="bg-irish hover:bg-irish-dark text-white px-5 py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
+            <a href="tel:<%= agency.phone %>" class="bg-irish hover:bg-irish-dark hover:text-irish-light text-white px-5 py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
               <%= heroicon "phone", variant: :solid, options: { class: "w-4 h-4" } %>
               Call
             </a>
             <% if agency.email.present? %>
-              <a href="mailto:<%= agency.email %>" class="bg-irish hover:bg-irish-dark text-white px-5 py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
+              <a href="mailto:<%= agency.email %>" class="bg-irish hover:bg-irish-dark hover:text-irish-light text-white px-5 py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
                 <%= heroicon "envelope", variant: :solid, options: { class: "w-4 h-4" } %>
                 Email
               </a>

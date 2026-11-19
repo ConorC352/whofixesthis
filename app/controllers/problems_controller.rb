@@ -148,7 +148,7 @@ class ProblemsController < ApplicationController
         @agencies = local.to_a + national_agencies.to_a
         @local_filtered = true
       else
-        @agencies = base.to_a
+        @agencies = national_agencies.to_a
         @matched_council = nil
       end
       # Track anonymous lookup (county + category only, no Eircode stored)
