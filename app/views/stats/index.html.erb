@@ -205,19 +205,17 @@
 (function() {
   // County stats from Rails
   const countyStats = <%= raw @county_map_json %>;
-  console.log('Cork in countyStats:', countyStats['Cork']);
-  console.log('Total counties with data:', Object.keys(countyStats).length);
 
-  // Max lookups for choropleth scaling
+  // Use a sqrt scale so smaller counties still show clear colour
   const maxTotal = Math.max(...Object.values(countyStats).map(d => d.total), 1);
 
   function getColor(county) {
     const data = countyStats[county];
     if (!data) return '#e5e7eb';
-    const intensity = data.total / maxTotal;
-    // Scale from light to dark irish green
-    const lightness = Math.round(85 - intensity * 55);
-    return `hsl(150, 65%, ${lightness}%)`;
+    // sqrt scale: compresses the high end, brightens the low end
+    const intensity = Math.sqrt(data.total / maxTotal);
+    const lightness = Math.round(75 - intensity * 45); // range 30%–75%
+    return `hsl(150, 70%, ${lightness}%)`;
   }
 
   function style(feature) {
@@ -318,10 +316,6 @@
 
   function onEachFeature(feature, layer) {
     const name = normaliseCounty(feature.properties);
-    // Debug: log any county with no data to spot naming mismatches
-    if (!countyStats[name]) {
-      console.log('No data for:', name, '| raw:', feature.properties.NAME_1 || feature.properties.COUNTY || '?');
-    }
 
     layer.on({
       mouseover: function() {
