@@ -230,10 +230,16 @@
   }
 
   // Normalise GeoJSON property to our county name
-  // Handles GADM (NAME_1), OSI (COUNTY), and other common formats
+  // Handles GADM (NAME_1), OSI (COUNTY), and variations like "Cork City and County"
   function normaliseCounty(props) {
     const raw = props.NAME_1 || props.NAME_TAG || props.COUNTY || props.name || props.NAME || props.county || '';
-    return raw.replace(/^Co\.?\s*/i, '').replace(/^County\s*/i, '').trim();
+    return raw
+      .replace(/^Co\.?\s*/i, '')
+      .replace(/^County\s*/i, '')
+      .replace(/\s+City\s+and\s+County$/i, '')
+      .replace(/\s+City$/i, '')
+      .replace(/\s+County$/i, '')
+      .trim();
   }
 
   let selectedCounty = null;

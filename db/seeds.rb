@@ -7,20 +7,20 @@ Council.destroy_all
 
 # Create Problem Categories
 categories = [
-  { name: "Drainage Issues",          description: "Problems with surface water drainage, sewerage systems, and flooding" },
-  { name: "Pothole & Road Damage",    description: "Potholes, cracked pavements, and damaged road surfaces" },
-  { name: "Graffiti & Vandalism",     description: "Removal of graffiti and repair of vandalized public property" },
-  { name: "Litter & Illegal Dumping", description: "Street cleaning services and reporting of illegal waste disposal" },
-  { name: "Street Lighting",          description: "Faulty or missing street lights and public lighting issues" },
-  { name: "Parking & Traffic",        description: "Parking violations, traffic congestion, and traffic management issues" },
   { name: "Electricity Outage/Fault", description: "Electricity outages, power cuts, and electrical network faults" },
-  { name: "Water Supply Issues",      description: "Water supply problems, leaks, low pressure, and water quality issues" }
+  { name: "Water Supply Issues",      description: "Water supply problems, leaks, low pressure, and water quality issues" },
+  { name: "Pothole & Road Damage",    description: "Potholes, cracked pavements, and damaged road surfaces" },
+  { name: "Drainage Issues",          description: "Problems with surface water drainage, sewerage systems, and flooding" },
+  { name: "Street Lighting",          description: "Faulty or missing street lights and public lighting issues" },
+  { name: "Litter & Illegal Dumping", description: "Street cleaning services and reporting of illegal waste disposal" },
+  { name: "Graffiti & Vandalism",     description: "Removal of graffiti and repair of vandalized public property" },
+  { name: "Parking & Traffic",        description: "Parking violations, traffic congestion, and traffic management issues" }
 ]
 
 problem_categories = categories.map { |cat| ProblemCategory.create!(cat) }
 
 # Convenience references using actual created IDs
-drainage, potholes, graffiti, litter, lighting, parking, electricity, water_supply = problem_categories.map(&:id)
+electricity, water_supply, potholes, drainage, lighting, litter, graffiti, parking = problem_categories.map(&:id)
 
 # Create Irish Councils
 councils = [

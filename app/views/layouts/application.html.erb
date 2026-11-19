@@ -23,7 +23,10 @@
             <%= link_to "WhoFixesThis.ie", root_path, class: "text-white hover:text-irish-light" %>
           </div>
           <div class="flex gap-2 items-center">
-            <%= link_to "Trends", stats_path, class: "hover:bg-irish-dark px-3 py-2 rounded text-sm" %>
+            <%= link_to stats_path, class: "flex items-center gap-1.5 hover:bg-irish-dark px-3 py-2 rounded text-sm font-medium" do %>
+              <%= heroicon "presentation-chart-line", variant: :outline, options: { class: "w-4 h-4" } %>
+              Trends
+            <% end %>
             <% if current_admin %>
               <%= link_to "Admin", admin_root_path, class: "text-white hover:bg-irish-dark hover:text-irish-light px-3 py-2 rounded" %>
               <%= link_to "Logout", admin_logout_path, data: { turbo_method: :delete }, class: "text-white hover:bg-irish-dark hover:text-irish-light px-3 py-2 rounded" %>

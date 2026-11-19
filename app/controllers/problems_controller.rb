@@ -97,7 +97,7 @@ class ProblemsController < ApplicationController
 
   def index
     @eircode = params[:eircode].to_s.strip.upcase
-    @categories = ProblemCategory.all
+    @categories = ProblemCategory.order(:id)
     @matched_county = nil
     @matched_council = nil
     @eircode_unmatched = false

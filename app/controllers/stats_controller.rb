@@ -9,7 +9,7 @@ class StatsController < ApplicationController
 
   def index
     @total_lookups = Lookup.count
-    @categories = ProblemCategory.all.index_by(&:id)
+    @categories = ProblemCategory.order(:id).index_by(&:id)
     @national_top = Lookup.national_top(limit: 6)
 
     @county_top = {}
