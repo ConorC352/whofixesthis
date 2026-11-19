@@ -46,28 +46,28 @@ agencies_data = [
     name: "Dublin City Council – Roads & Traffic",
     description: "Road maintenance, traffic management, and pothole repairs in Dublin City",
     phone: "+353 1 222 2222", email: "roads@dublincity.ie",
-    website: "https://www.dublincity.ie/roads-and-traffic",
+    website: "https://citizenhub.dublincity.ie/MyServices",
     council: dublin_city, categories: [drainage, potholes]
   },
   {
     name: "Dublin City Council – Environment & Street Cleaning",
     description: "Street cleaning, litter removal, and graffiti removal in Dublin City",
     phone: "+353 1 222 3333", email: "environment@dublincity.ie",
-    website: "https://www.dublincity.ie/environment",
+    website: "https://citizenhub.dublincity.ie/MyServices",
     council: dublin_city, categories: [graffiti, litter]
   },
   {
-    name: "Dublin City Council – Public lighting",
+    name: "Dublin City Council – Public Lighting",
     description: "Street lighting maintenance and public lighting issues in Dublin City",
     phone: "+353 1 222 2222", email: "lighting@dublincity.ie",
-    website: "https://www.dublincity.ie/roads-and-traffic/public-lighting",
+    website: "https://citizenhub.dublincity.ie/MyServices",
     council: dublin_city, categories: [lighting]
   },
   {
-    name: "Dublin City Council – parking & Traffic",
-    description: "parking enforcement, traffic management, and congestion issues in Dublin City",
+    name: "Dublin City Council – Parking & Traffic",
+    description: "Parking enforcement, traffic management, and congestion issues in Dublin City",
     phone: "+353 1 602 2000", email: "parking@dublincity.ie",
-    website: "https://www.dublincity.ie/roads-and-traffic/parking",
+    website: "https://citizenhub.dublincity.ie/MyServices",
     council: dublin_city, categories: [parking]
   },
 
@@ -75,8 +75,8 @@ agencies_data = [
   {
     name: "Cork City Council – Roads & Environment",
     description: "Road maintenance, drainage, and environmental services for Cork City",
-    phone: "+353 21 496 1000", email: "roads@corkcity.ie",
-    website: "https://www.corkcity.ie/en/services/roads",
+    phone: "+353 21 496 1000", email: "customerservices@corkcity.ie",
+    website: "https://corkcity.submit.com/show/382",
     council: cork_city, categories: [drainage, potholes, graffiti, litter, lighting, parking]
   },
 
@@ -84,8 +84,8 @@ agencies_data = [
   {
     name: "Galway City Council – Roads & Environment",
     description: "Road maintenance, drainage, and public services for Galway City",
-    phone: "+353 91 536 400", email: "info@galwaycity.ie",
-    website: "https://www.galwaycity.ie/services/roads",
+    phone: "+353 91 536 400", email: "roads@galwaycity.ie",
+    website: "https://www.galwaycity.ie/services/roads-and-transport/roads-and-transport-services/road-maintenance",
     council: galway_city, categories: [drainage, potholes, graffiti, litter, lighting, parking]
   },
 
@@ -93,8 +93,8 @@ agencies_data = [
   {
     name: "Limerick City & County Council – Roads & Environment",
     description: "Roads, drainage, and environmental services for Limerick",
-    phone: "+353 61 556 000", email: "info@limerick.ie",
-    website: "https://www.limerick.ie/council/services/roads",
+    phone: "+353 61 556 000", email: "customerservices@limerick.ie",
+    website: "https://www.limerick.ie/council/services/roads-and-travel/road-maintenance/public-roads-maintenance",
     council: limerick, categories: [drainage, potholes, graffiti, litter, lighting, parking]
   },
 
@@ -103,7 +103,7 @@ agencies_data = [
     name: "Waterford City & County Council – Roads & Environment",
     description: "Roads, drainage, and environmental services for Waterford",
     phone: "+353 51 309 300", email: "info@waterfordcouncil.ie",
-    website: "https://www.waterfordcouncil.ie/services/roads",
+    website: "https://waterfordcouncil.ie/services/roads-transport/road-maintenance/",
     council: waterford, categories: [drainage, potholes, graffiti, litter, lighting, parking]
   },
 
@@ -112,7 +112,7 @@ agencies_data = [
     name: "South Dublin County Council – Roads & Environment",
     description: "Roads, drainage, and environmental services for South Dublin County",
     phone: "+353 1 414 9000", email: "info@sdcc.ie",
-    website: "https://www.sdcc.ie/en/services/roads-transportation-and-safety",
+    website: "https://customercare.southdublin.ie/",
     council: south_dublin, categories: [drainage, potholes, graffiti, litter, lighting, parking]
   },
 
@@ -121,7 +121,7 @@ agencies_data = [
     name: "Fingal County Council – Roads & Environment",
     description: "Roads, drainage, and environmental services for Fingal (North County Dublin)",
     phone: "+353 1 890 5000", email: "info@fingal.ie",
-    website: "https://www.fingal.ie/council/services/roads-and-transportation",
+    website: "https://survey123.arcgis.com/share/106e9c9c62094a79a9a21599dfacd920",
     council: fingal, categories: [drainage, potholes, graffiti, litter, lighting, parking]
   },
 ]
