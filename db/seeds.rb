@@ -12,13 +12,15 @@ categories = [
   { name: "Graffiti & Vandalism",     description: "Removal of graffiti and repair of vandalized public property" },
   { name: "Litter & Illegal Dumping", description: "Street cleaning services and reporting of illegal waste disposal" },
   { name: "Street Lighting",          description: "Faulty or missing street lights and public lighting issues" },
-  { name: "Parking & Traffic",        description: "Parking violations, traffic congestion, and traffic management issues" }
+  { name: "Parking & Traffic",        description: "Parking violations, traffic congestion, and traffic management issues" },
+  { name: "Electricity Outage/Fault", description: "Electricity outages, power cuts, and electrical network faults" },
+  { name: "Water Supply Issues",      description: "Water supply problems, leaks, low pressure, and water quality issues" }
 ]
 
 problem_categories = categories.map { |cat| ProblemCategory.create!(cat) }
 
 # Convenience references using actual created IDs
-drainage, potholes, graffiti, litter, lighting, parking = problem_categories.map(&:id)
+drainage, potholes, graffiti, litter, lighting, parking, electricity, water_supply = problem_categories.map(&:id)
 
 # Create Irish Councils
 councils = [
@@ -123,6 +125,24 @@ agencies_data = [
     phone: "+353 1 890 5000", email: "info@fingal.ie",
     website: "https://survey123.arcgis.com/share/106e9c9c62094a79a9a21599dfacd920",
     council: fingal, categories: [drainage, potholes, graffiti, litter, lighting, parking]
+  },
+
+  # ── National agencies ─────────────────────────────────────────────────────
+  {
+    name: "ESB Networks",
+    description: "Responsible for electricity distribution, fault repair, and planned outages across Ireland. Available 24/7 for emergencies.",
+    phone: "1800 372 999",
+    website: "https://www.esbnetworks.ie/services/power-outages/report-a-fault",
+    twitter_url: "https://x.com/ESBNetworks",
+    national: true, categories: [electricity]
+  },
+  {
+    name: "Uisce Éireann (Irish Water)",
+    description: "National water and wastewater service provider for Ireland. Report leaks, low pressure, water quality issues, and burst mains.",
+    phone: "1800 278 278",
+    website: "https://www.water.ie/contact/leak-on-public-property",
+    twitter_url: "https://x.com/IrishWater",
+    national: true, categories: [water_supply, drainage]
   },
 ]
 
