@@ -316,6 +316,10 @@
 
   function onEachFeature(feature, layer) {
     const name = normaliseCounty(feature.properties);
+    // Debug: log any county with no data to spot naming mismatches
+    if (!countyStats[name]) {
+      console.log('No data for:', name, '| raw:', feature.properties.NAME_1 || feature.properties.COUNTY || '?');
+    }
 
     layer.on({
       mouseover: function() {
