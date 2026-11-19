@@ -205,6 +205,8 @@
 (function() {
   // County stats from Rails
   const countyStats = <%= raw @county_map_json %>;
+  console.log('Cork in countyStats:', countyStats['Cork']);
+  console.log('Total counties with data:', Object.keys(countyStats).length);
 
   // Max lookups for choropleth scaling
   const maxTotal = Math.max(...Object.values(countyStats).map(d => d.total), 1);
