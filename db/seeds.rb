@@ -7,14 +7,46 @@ Council.destroy_all
 
 # Create Problem Categories
 categories = [
-  { name: "Electricity Outage/Fault", description: "Electricity outages, power cuts, and electrical network faults" },
-  { name: "Water Supply Issues",      description: "Water supply problems, leaks, low pressure, and water quality issues" },
-  { name: "Pothole & Road Damage",    description: "Potholes, cracked pavements, and damaged road surfaces" },
-  { name: "Drainage Issues",          description: "Problems with surface water drainage, sewerage systems, and flooding" },
-  { name: "Street Lighting",          description: "Faulty or missing street lights and public lighting issues" },
-  { name: "Litter & Illegal Dumping", description: "Street cleaning services and reporting of illegal waste disposal" },
-  { name: "Graffiti & Vandalism",     description: "Removal of graffiti and repair of vandalized public property" },
-  { name: "Parking & Traffic",        description: "Parking violations, traffic congestion, and traffic management issues" }
+  {
+    name: "Electricity Outage/Fault",
+    description: "Electricity outages, power cuts, and electrical network faults",
+    email_template: "Subject: Electricity Fault Report — [YOUR ADDRESS], [EIRCODE]\n\nDear [AGENCY],\n\nI am writing to report an electricity fault at the following location:\n\n  Address:    [YOUR FULL ADDRESS]\n  Eircode:    [EIRCODE]\n  Date/Time:  [DATE AND TIME FAULT BEGAN]\n  Description: [e.g. Complete power outage / flickering lights / damaged cable on street]\n\nPlease log this fault and provide a reference number. If this is an emergency or involves a downed power line, I understand the emergency line is 1800 372 999.\n\nYours sincerely,\n[YOUR NAME]\n[YOUR PHONE NUMBER]\n[YOUR EMAIL]"
+  },
+  {
+    name: "Water Supply Issues",
+    description: "Water supply problems, leaks, low pressure, and water quality issues",
+    email_template: "Subject: Water Supply Issue Report — [YOUR ADDRESS], [EIRCODE]\n\nDear [AGENCY],\n\nI am writing to report a water supply issue at the following location:\n\n  Address:    [YOUR FULL ADDRESS]\n  Eircode:    [EIRCODE]\n  Date seen:  [DATE]\n  Issue type: [e.g. No water supply / low pressure / discoloured water / burst main on street]\n  Description: [Further details]\n\nPlease investigate and advise on the expected resolution time. For emergencies the 24-hour line is 1800 278 278.\n\nYours sincerely,\n[YOUR NAME]\n[YOUR PHONE NUMBER]\n[YOUR EMAIL]"
+  },
+  {
+    name: "Pothole & Road Damage",
+    description: "Potholes, cracked pavements, and damaged road surfaces",
+    email_template: "Subject: Road Defect Report — [STREET NAME], [EIRCODE]\n\nDear [AGENCY],\n\nI am writing to report a road defect at the following location:\n\n  Location:   [STREET NAME OR NEAREST LANDMARK]\n  Eircode:    [EIRCODE]\n  Date seen:  [DATE]\n  Description: [e.g. Pothole approx. 40cm wide, 8cm deep, in left lane near junction with X Street]\n\nThis defect poses a risk to road users and cyclists. I would be grateful if it could be inspected and repaired as soon as possible.\n\nPlease confirm receipt of this report and provide a reference number.\n\nYours sincerely,\n[YOUR NAME]\n[YOUR PHONE NUMBER]\n[YOUR EMAIL]"
+  },
+  {
+    name: "Drainage Issues",
+    description: "Problems with surface water drainage, sewerage systems, and flooding",
+    email_template: "Subject: Drainage Issue Report — [STREET NAME], [EIRCODE]\n\nDear [AGENCY],\n\nI am writing to report a drainage issue at the following location:\n\n  Location:   [STREET NAME OR NEAREST LANDMARK]\n  Eircode:    [EIRCODE]\n  Date seen:  [DATE]\n  Description: [e.g. Blocked drain causing surface flooding / standing water on footpath after rainfall]\n\nThis issue is causing difficulty for pedestrians and may worsen during heavy rainfall. I would appreciate an inspection at your earliest convenience.\n\nPlease confirm receipt of this report and advise on expected response time.\n\nYours sincerely,\n[YOUR NAME]\n[YOUR PHONE NUMBER]\n[YOUR EMAIL]"
+  },
+  {
+    name: "Street Lighting",
+    description: "Faulty or missing street lights and public lighting issues",
+    email_template: "Subject: Street Lighting Fault Report — [STREET NAME], [EIRCODE]\n\nDear [AGENCY],\n\nI am writing to report a public lighting fault at the following location:\n\n  Location:   [STREET NAME / POLE NUMBER IF VISIBLE]\n  Eircode:    [EIRCODE]\n  Date seen:  [DATE]\n  Fault type: [e.g. Light not working / flickering / damaged pole / light on during daytime]\n\nThis fault creates a safety concern for pedestrians, cyclists, and drivers, particularly during the winter months.\n\nPlease arrange for inspection and repair at your earliest convenience, and confirm receipt of this report.\n\nYours sincerely,\n[YOUR NAME]\n[YOUR PHONE NUMBER]\n[YOUR EMAIL]"
+  },
+  {
+    name: "Litter & Illegal Dumping",
+    description: "Street cleaning services and reporting of illegal waste disposal",
+    email_template: "Subject: Illegal Dumping / Litter Report — [LOCATION], [EIRCODE]\n\nDear [AGENCY],\n\nI am writing to report an illegal dumping / litter issue at the following location:\n\n  Location:   [SPECIFIC STREET, LANE, OR AREA]\n  Eircode:    [EIRCODE]\n  Date seen:  [DATE]\n  Description: [e.g. Mattresses and black bags dumped at entrance to laneway / accumulation of litter on footpath]\n\nThis waste is unsightly and poses a potential health and environmental hazard. I request that it be cleared and, where possible, the responsible party identified.\n\nPlease confirm receipt and advise on expected clearance.\n\nYours sincerely,\n[YOUR NAME]\n[YOUR PHONE NUMBER]\n[YOUR EMAIL]"
+  },
+  {
+    name: "Graffiti & Vandalism",
+    description: "Removal of graffiti and repair of vandalized public property",
+    email_template: "Subject: Graffiti / Vandalism Report — [LOCATION], [EIRCODE]\n\nDear [AGENCY],\n\nI am writing to report graffiti / vandalism at the following location:\n\n  Location:   [SPECIFIC WALL, BRIDGE, OR STRUCTURE]\n  Eircode:    [EIRCODE]\n  Date seen:  [DATE]\n  Description: [e.g. Graffiti on railway bridge wall, approximately 3 metres wide / damaged bus shelter]\n\nI would be grateful if this could be removed / repaired in a timely manner to maintain the appearance of the area.\n\nPlease confirm receipt of this report.\n\nYours sincerely,\n[YOUR NAME]\n[YOUR PHONE NUMBER]\n[YOUR EMAIL]"
+  },
+  {
+    name: "Parking & Traffic",
+    description: "Parking violations, traffic congestion, and traffic management issues",
+    email_template: "Subject: Parking / Traffic Issue Report — [LOCATION], [EIRCODE]\n\nDear [AGENCY],\n\nI am writing to report a persistent parking or traffic management issue at the following location:\n\n  Location:   [STREET NAME / JUNCTION]\n  Eircode:    [EIRCODE]\n  Date seen:  [DATE — or \"ongoing\"]\n  Issue type: [e.g. Vehicles regularly blocking yellow lines / dangerous parking at school / junction visibility issue]\n  Description: [Further details]\n\nThis issue is creating a safety risk / traffic obstruction and I would appreciate enforcement action or traffic management review.\n\nPlease confirm receipt of this report.\n\nYours sincerely,\n[YOUR NAME]\n[YOUR PHONE NUMBER]\n[YOUR EMAIL]"
+  }
 ]
 
 problem_categories = categories.map { |cat| ProblemCategory.create!(cat) }
