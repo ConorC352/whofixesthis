@@ -31,6 +31,45 @@ class StatsController < ApplicationController
 
     @county_totals = Lookup.county_totals
     @county_map_json = county_map_data.to_json
+
+    # ── Trend chart data ─────────────────────────────────────────────────
+    # Build weekly buckets for the last 26 weeks
+    all_weeks = (0..25).map { |i| (25 - i).weeks.ago.beginning_of_week.to_date }
+
+    # Fetch last 6 months of lookups (category + week)
+    raw = Lookup.where(created_at: 26.weeks.ago..)
+                .pluck(:problem_category_id, :created_at)
+
+    weekly = Hash.new { |h, k| h[k] = Hash.new(0) }
+    raw.each { |cat_id, ts| weekly[cat_id][ts.to_date.beginning_of_week] += 1 }
+
+    @trend_series = @categories.map do |id, cat|
+      {
+        name: cat.name,
+        data: all_weeks.map { |w| { x: w.iso8601, y: weekly[id][w] } }
+      }
+    end
+
+    # County-level weekly data for the filter dropdown
+    county_weekly = {}
+    COUNTIES_ORDERED.each do |county|
+      county_raw = Lookup.where(created_at: 26.weeks.ago.., county: county)
+                         .pluck(:problem_category_id, :created_at)
+      next if county_raw.empty?
+
+      cw = Hash.new { |h, k| h[k] = Hash.new(0) }
+      county_raw.each { |cat_id, ts| cw[cat_id][ts.to_date.beginning_of_week] += 1 }
+
+      county_weekly[county] = @categories.map do |id, cat|
+        {
+          name: cat.name,
+          data: all_weeks.map { |w| { x: w.iso8601, y: cw[id][w] } }
+        }
+      end
+    end
+
+    @trend_series_json  = @trend_series.to_json
+    @county_weekly_json = county_weekly.to_json
   end
 
   # Proxy the GeoJSON server-side to avoid browser CORS restrictions

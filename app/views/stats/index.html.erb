@@ -48,6 +48,30 @@
     <% end %>
   </div>
 
+  <%# Trend chart %>
+  <div class="bg-white rounded-2xl shadow-md p-8 mb-8">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div>
+        <h2 class="text-xl font-bold text-gray-800">Trends Over Time</h2>
+        <p class="text-gray-500 text-sm mt-1">Weekly lookup volume per issue category</p>
+      </div>
+      <div class="flex gap-3 items-center flex-wrap">
+        <select id="trend-county" class="border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-irish">
+          <option value="national">🇮🇪 Nationwide</option>
+          <% StatsController::COUNTIES_ORDERED.each do |county| %>
+            <option value="<%= county %>"><%= county %></option>
+          <% end %>
+        </select>
+        <div class="flex gap-1 bg-gray-100 rounded-lg p-1">
+          <button class="trend-period px-3 py-1 rounded text-sm font-medium bg-white shadow text-irish" data-weeks="8">8w</button>
+          <button class="trend-period px-3 py-1 rounded text-sm font-medium text-gray-500" data-weeks="13">3m</button>
+          <button class="trend-period px-3 py-1 rounded text-sm font-medium text-gray-500" data-weeks="26">6m</button>
+        </div>
+      </div>
+    </div>
+    <div id="trend-chart"></div>
+  </div>
+
   <%# Interactive county map %>
   <div class="bg-white rounded-2xl shadow-md p-8 mb-8">
     <h2 class="text-xl font-bold text-gray-800 mb-2">Top Issues by County</h2>
@@ -84,6 +108,98 @@
     Data is anonymised — only county and issue type are recorded, never Eircodes or personal details.
   </p>
 </div>
+
+<script>
+// ── Trend chart ──────────────────────────────────────────────────────────────
+(function() {
+  const nationalSeries  = <%= raw @trend_series_json %>;
+  const countySeriesMap = <%= raw @county_weekly_json %>;
+
+  const COLORS = ['#169b62','#0d5c3a','#2196F3','#FF9800','#9C27B0','#795548'];
+
+  let currentWeeks = 8;
+  let chart;
+
+  function sliceSeries(series, weeks) {
+    return series.map(s => ({ ...s, data: s.data.slice(-weeks) }));
+  }
+
+  function buildChart(series, weeks) {
+    const sliced = sliceSeries(series, weeks);
+    const opts = {
+      series: sliced,
+      chart: {
+        type: 'area',
+        height: 320,
+        toolbar: { show: false },
+        animations: { enabled: true, speed: 400 },
+        fontFamily: 'inherit'
+      },
+      dataLabels: { enabled: false },
+      stroke: { curve: 'smooth', width: 2 },
+      fill: {
+        type: 'gradient',
+        gradient: { shadeIntensity: 1, inverseColors: false,
+                    opacityFrom: 0.35, opacityTo: 0.02, stops: [0, 90] }
+      },
+      xaxis: {
+        type: 'datetime',
+        labels: { datetimeUTC: false, format: 'dd MMM' },
+        axisBorder: { show: false },
+        axisTicks: { show: false }
+      },
+      yaxis: {
+        labels: { formatter: v => Math.round(v) },
+        title: { text: 'Lookups', style: { color: '#9ca3af', fontWeight: 400 } }
+      },
+      tooltip: { x: { format: "dd MMM 'yy" }, shared: true, intersect: false },
+      legend: { position: 'top', horizontalAlign: 'left' },
+      colors: COLORS,
+      grid: { borderColor: '#f1f5f9', strokeDashArray: 4 }
+    };
+
+    if (chart) {
+      chart.updateOptions(opts, true);
+    } else {
+      chart = new ApexCharts(document.getElementById('trend-chart'), opts);
+      chart.render();
+    }
+  }
+
+  function initTrend() {
+    if (!document.getElementById('trend-chart')) return;
+    if (typeof ApexCharts === 'undefined') return;
+
+    buildChart(nationalSeries, currentWeeks);
+
+    // County selector
+    document.getElementById('trend-county')?.addEventListener('change', function() {
+      const county = this.value;
+      const series = county === 'national' ? nationalSeries : (countySeriesMap[county] || nationalSeries);
+      buildChart(series, currentWeeks);
+    });
+
+    // Period buttons
+    document.querySelectorAll('.trend-period').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.trend-period').forEach(b => {
+          b.classList.remove('bg-white', 'shadow', 'text-irish');
+          b.classList.add('text-gray-500');
+        });
+        this.classList.add('bg-white', 'shadow', 'text-irish');
+        this.classList.remove('text-gray-500');
+        currentWeeks = parseInt(this.dataset.weeks);
+        const county = document.getElementById('trend-county')?.value || 'national';
+        const series = county === 'national' ? nationalSeries : (countySeriesMap[county] || nationalSeries);
+        buildChart(series, currentWeeks);
+      });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', initTrend);
+  document.addEventListener('turbo:load', initTrend);
+})();
+</script>
 
 <script>
 (function() {
