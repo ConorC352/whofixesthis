@@ -4,7 +4,7 @@ A Rails 8 MVP application for helping Irish citizens find the right agency or co
 
 ## ⚠️ Important: Rails 8 Compatibility
 
-This application has been fully updated for Rails 8. All deprecated configuration has been removed. See **RAILS8_FIXES.md** for detailed information about fixes applied.
+This application has been fully updated for Rails 8. All deprecated configuration has been removed.
 
 ## Features
 

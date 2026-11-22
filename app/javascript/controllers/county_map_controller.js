@@ -75,10 +75,12 @@ export default class extends Controller {
   }
 
   normalise(props) {
-    const raw = props.NAME_1 || props.NAME_TAG || props.COUNTY || props.name || props.NAME || props.county || ""
+    let raw = props.NAME_1 || props.NAME_TAG || props.COUNTY || props.name || props.NAME || props.county || ""
+    if ((!raw || raw === "NA") && props.VARNAME_1) raw = props.VARNAME_1
+    if (raw === "Corcaigh") raw = "Cork"
     return raw
-      .replace(/^Co\.?\s*/i, "")
-      .replace(/^County\s*/i, "")
+      .replace(/^Co(?:\.|\s+)/i, "")
+      .replace(/^County\s+/i, "")
       .replace(/\s+City\s+and\s+County$/i, "")
       .replace(/\s+City$/i, "")
       .replace(/\s+County$/i, "")

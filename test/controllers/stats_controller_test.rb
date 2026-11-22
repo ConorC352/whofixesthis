@@ -1,0 +1,118 @@
+require "test_helper"
+require "stringio"
+
+class StatsControllerTest < ActionDispatch::IntegrationTest
+  test "canonicalises Cork from the GADM Irish-language name" do
+    geojson = {
+      "type" => "FeatureCollection",
+      "features" => [
+        {
+          "type" => "Feature",
+          "properties" => {
+            "NAME_1" => "NA",
+            "VARNAME_1" => "Corcaigh",
+            "HASC_1" => "IE.CK"
+          },
+          "geometry" => nil
+        }
+      ]
+    }.to_json
+
+    data = StatsController.canonicalise_county_names(geojson)
+
+    assert_equal "Cork", data.dig("features", 0, "properties", "NAME_1")
+  end
+
+  test "leaves normal county names unchanged" do
+    geojson = {
+      "type" => "FeatureCollection",
+      "features" => [
+        {
+          "type" => "Feature",
+          "properties" => {
+            "NAME_1" => "Dublin",
+            "VARNAME_1" => "BaileÁthaCliath"
+          },
+          "geometry" => nil
+        }
+      ]
+    }.to_json
+
+    data = StatsController.canonicalise_county_names(geojson)
+
+    assert_equal "Dublin", data.dig("features", 0, "properties", "NAME_1")
+  end
+
+  test "stats page includes Cork lookup data" do
+    Lookup.create!(county: "Cork", problem_category: problem_categories(:potholes))
+
+    get stats_path
+
+    assert_response :success
+    assert_match(/"Cork":\{"total":1,/, response.body)
+  end
+
+  test "stats page aggregates county totals and weekly trends from one dataset" do
+    potholes = problem_categories(:potholes)
+    drainage = problem_categories(:drainage)
+
+    Lookup.create!(county: "Cork", problem_category: potholes, created_at: 1.week.ago)
+    Lookup.create!(county: "Cork", problem_category: potholes, created_at: 1.week.ago)
+    Lookup.create!(county: "Cork", problem_category: drainage, created_at: 2.weeks.ago)
+    Lookup.create!(county: "Dublin", problem_category: potholes, created_at: 1.week.ago)
+
+    get stats_path
+
+    assert_response :success
+
+    county_stats = JSON.parse(response.body.match(/var countyStats\s*=\s*([^;]+);/)[1])
+    assert_equal 3, county_stats.dig("Cork", "total")
+    assert_equal "Pothole & Road Damage", county_stats.dig("Cork", "top", 0, "name")
+    assert_equal 2, county_stats.dig("Cork", "top", 0, "count")
+    assert_equal 1, county_stats.dig("Dublin", "total")
+
+    county_series = JSON.parse(response.body.match(/var countySeriesMap\s*=\s*([^;]+);/)[1])
+    cork_potholes = county_series["Cork"].find { |series| series["name"] == "Pothole & Road Damage" }
+    assert_equal 2, cork_potholes["data"].sum { |point| point["y"] }
+
+    national_series = JSON.parse(response.body.match(/var nationalSeries\s*=\s*([^;]+);/)[1])
+    national_potholes = national_series.find { |series| series["name"] == "Pothole & Road Damage" }
+    assert_equal 3, national_potholes["data"].sum { |point| point["y"] }
+  end
+
+  test "counties geojson does not clear the cache on every request" do
+    raw_geojson = { "type" => "FeatureCollection", "features" => [] }.to_json
+    original_uri_open = URI.method(:open)
+    original_cache_delete = Rails.cache.method(:delete)
+    delete_called = false
+
+    URI.define_singleton_method(:open) { |*| StringIO.new(raw_geojson) }
+    Rails.cache.define_singleton_method(:delete) { |*| delete_called = true }
+
+    begin
+      get counties_geojson_path
+    ensure
+      URI.define_singleton_method(:open, original_uri_open)
+      Rails.cache.define_singleton_method(:delete, original_cache_delete)
+    end
+
+    assert_response :success
+    assert_not delete_called
+  end
+
+  test "stats page loads map and chart assets" do
+    get stats_path
+
+    assert_select "link[href*=leaflet]"
+    assert_select "script[src*=leaflet]"
+    assert_select "script[src*=apexcharts]"
+  end
+
+  test "home page does not load map and chart assets" do
+    get root_path
+
+    assert_select "link[href*=leaflet]", count: 0
+    assert_select "script[src*=leaflet]", count: 0
+    assert_select "script[src*=apexcharts]", count: 0
+  end
+end

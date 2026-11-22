@@ -1,4 +1,6 @@
 class ProblemsController < ApplicationController
+  helper_method :location_params
+
   EIRCODE_TO_COUNTY = {
     # Dublin city (D-prefix)
     "D01" => "Dublin", "D02" => "Dublin", "D03" => "Dublin", "D04" => "Dublin",
@@ -95,44 +97,51 @@ class ProblemsController < ApplicationController
     "R95" => "Kilkenny", "R51" => "Kilkenny",
   }.freeze
 
+  PRIORITY_CATEGORY_NAMES = ["Electricity Outage/Fault", "Water Supply Issues"].freeze
+
   def index
     @eircode = params[:eircode].to_s.strip.upcase
-    @categories = ProblemCategory.order(:id)
-    @matched_county = nil
-    @matched_council = nil
-    @eircode_unmatched = false
+    @counties = COUNTIES_ORDERED
+    @county_browse = params[:browse].to_s == "county" || (@eircode.blank? && params[:county].present?)
+    @categories = ProblemCategory.order(
+      Arel.sql("CASE name WHEN 'Electricity Outage/Fault' THEN 0 WHEN 'Water Supply Issues' THEN 1 ELSE 2 END"),
+      :id
+    )
 
-    if @eircode.present?
-      routing_key = @eircode.gsub(/\s+/, "")[0..2]
-      @matched_county = EIRCODE_TO_COUNTY[routing_key]
+    @matched_county, @county_councils, @selected_council = resolve_location(@eircode, params[:county], params[:council_id])
+    @needs_council_selection = @county_councils.size > 1 && @selected_council.nil?
+    @show_categories = !@needs_council_selection
+    @eircode_unmatched = @eircode.present? && @matched_county.nil?
+    @county_unmatched = @county_browse && params[:county].present? && @matched_county.nil?
 
-      if @matched_county
-        @matched_council = Council.find_by(county: @matched_county)
-        @category_counts = @categories.each_with_object({}) do |cat, h|
-          local = cat.agencies.joins(:council).where(councils: { county: @matched_county }).count
-          national = cat.agencies.where(national: true).count
-          h[cat.id] = local + national
-        end
-      else
-        @eircode_unmatched = true
-        @category_counts = {}
-      end
+    if @matched_county && @show_categories
+      category_ids = @categories.map(&:id)
+      counts = Agency.left_outer_joins(:problem_categories, :council)
+                     .where(problem_categories: { id: category_ids })
+      counts = if @selected_council
+                 counts.where(national: true).or(counts.where(council_id: @selected_council.id))
+               else
+                 counts.where(national: true).or(counts.where(councils: { county: @matched_county }))
+               end
+      @category_counts = counts.group("problem_categories.id").distinct.count("agencies.id")
+    else
+      @category_counts = {}
     end
   end
 
   def show
     @category = ProblemCategory.find(params[:id])
     @eircode = params[:eircode].to_s.strip.upcase
-    @matched_county = nil
-    @matched_council = nil
+    @county_browse = params[:browse].to_s == "county" || (@eircode.blank? && params[:county].present?)
     @local_filtered = false
-    @eircode_unmatched = false
 
-    if @eircode.present?
-      routing_key = @eircode.gsub(/\s+/, "")[0..2]
-      @matched_county = EIRCODE_TO_COUNTY[routing_key]
-      @matched_council = Council.find_by(county: @matched_county) if @matched_county
-      @eircode_unmatched = !@matched_county
+    @matched_county, @county_councils, @selected_council = resolve_location(@eircode, params[:county], params[:council_id])
+    @needs_council_selection = @county_councils.size > 1 && @selected_council.nil?
+    @eircode_unmatched = @eircode.present? && @matched_county.nil?
+    @county_unmatched = @county_browse && params[:county].present? && @matched_county.nil?
+
+    if @needs_council_selection
+      return redirect_to root_path(location_params)
     end
 
     base = Agency.joins(:problem_categories)
@@ -143,18 +152,49 @@ class ProblemsController < ApplicationController
     national_agencies = base.national
 
     if @matched_county
-      local = base.local.joins(:council).where(councils: { county: @matched_county })
+      local = if @selected_council
+                base.local.where(council_id: @selected_council.id)
+              else
+                base.local.joins(:council).where(councils: { county: @matched_county })
+              end
       if local.any?
         @agencies = local.to_a + national_agencies.to_a
         @local_filtered = true
       else
         @agencies = national_agencies.to_a
-        @matched_council = nil
+        @no_local_area = @selected_council&.name || @matched_county
       end
       # Track anonymous lookup (county + category only, no Eircode stored)
       Lookup.create(county: @matched_county, problem_category: @category)
     else
       @agencies = base.to_a
     end
+  end
+
+  private
+
+  def location_params
+    {
+      eircode: @eircode.presence,
+      county: @matched_county,
+      council_id: @selected_council&.id,
+      browse: ("county" if @county_browse)
+    }.compact
+  end
+
+  def resolve_location(eircode, county_param, council_id)
+    if eircode.present?
+      county = EIRCODE_TO_COUNTY[eircode.gsub(/\s+/, "")[0..2]]
+    else
+      county = county_param.to_s.presence
+      county = nil unless COUNTIES_ORDERED.include?(county)
+    end
+    return [nil, [], nil] unless county
+
+    councils = Council.where(county: county).order(:name).to_a
+    selected = councils.find { |council| council.id.to_s == council_id.to_s }
+    selected ||= councils.first if councils.one?
+
+    [county, councils, selected]
   end
 end

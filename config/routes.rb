@@ -11,6 +11,7 @@ Rails.application.routes.draw do
     resources :agencies
     resources :councils
     resources :contact_channels
+    resources :contact_reports, only: [:index, :show, :update]
 
     get "login", to: "sessions#new", as: :login
     post "login", to: "sessions#create"
@@ -18,4 +19,5 @@ Rails.application.routes.draw do
   end
 
   resources :problems, only: [:index, :show]
+  resources :contact_reports, only: [:new, :create], path: "report"
 end

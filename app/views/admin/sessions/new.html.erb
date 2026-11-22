@@ -5,7 +5,7 @@
     <%= form_with url: admin_login_path, local: true do |form| %>
       <div class="mb-6">
         <%= form.label :password, "Admin Password", class: "block font-semibold mb-2" %>
-        <%= form.password_field :password, class: "w-full border rounded px-4 py-2 focus:outline-none focus:border-blue-500", placeholder: "Enter admin password", autofocus: true %>
+        <%= form.password_field :password, class: "w-full border rounded px-4 py-2 focus:outline-none focus:border-blue-500", placeholder: "Enter admin password", autofocus: true, autocomplete: "current-password", spellcheck: false, autocapitalize: "off", required: true, maxlength: 256 %>
       </div>
 
       <div class="flex gap-4">

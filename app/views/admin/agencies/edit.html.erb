@@ -53,9 +53,23 @@
         <%= form.url_field :website, class: "w-full border rounded px-4 py-2 focus:outline-none focus:border-green-500" %>
       </div>
 
+      <div class="mb-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+        <p class="font-semibold mb-3 text-blue-900">Verification</p>
+        <%= form.label :source_url, "Official source URL", class: "block font-semibold mb-2 text-sm" %>
+        <%= form.url_field :source_url, class: "w-full border rounded px-4 py-2 mb-4 focus:outline-none focus:border-green-500", placeholder: "https://www.agency.ie/contact" %>
+        <%= form.label :last_verified_at, "Last verified", class: "block font-semibold mb-2 text-sm" %>
+        <%= form.datetime_field :last_verified_at, class: "w-full border rounded px-4 py-2 focus:outline-none focus:border-green-500" %>
+        <p class="text-xs text-gray-500 mt-1">Contacts older than 6 months are flagged as needing checking.</p>
+      </div>
+
       <div class="mb-6">
         <label class="block font-semibold mb-2">X / Twitter URL <span class="text-gray-400 font-normal text-sm">(optional)</span></label>
         <%= form.url_field :twitter_url, class: "w-full border rounded px-4 py-2 focus:outline-none focus:border-green-500", placeholder: "https://x.com/agencyhandle" %>
+      </div>
+
+      <div class="mb-6">
+        <%= form.label :bluesky_url, "Bluesky URL (optional)", class: "block font-semibold mb-2" %>
+        <%= form.url_field :bluesky_url, class: "w-full border rounded px-4 py-2 focus:outline-none focus:border-green-500", placeholder: "https://bsky.app/profile/agency.bsky.social" %>
       </div>
 
       <div class="mb-6">

@@ -4,6 +4,7 @@ dublin_roads:
   phone: "01 222 2222"
   email: roads@dublincity.ie
   website: https://www.dublincity.ie/roads
+  bluesky_url: https://bsky.app/profile/dublincity.bsky.social
   council: dublin_city
 
 cork_roads:

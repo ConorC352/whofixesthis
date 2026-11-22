@@ -117,10 +117,12 @@ npm install             # Install npm packages
 ## 📚 DOCUMENTATION
 
 ### Quick References
-- **QUICKSTART.md** - Fast start guide (5 minutes)
-- **README.md** - Full documentation
-- **DEPLOYMENT.md** - Ubuntu production setup (complete)
-- **MANIFEST.md** - Feature checklist & verification
+- **README.md** - Project overview and quick start
+- **SETUP.md** - Detailed setup instructions
+- **TESTING.md** - Testing guide
+- **DEPLOYMENT.md** - Ubuntu production setup
+- **KAMAL_DIGITALOCEAN_GUIDE.md** - DigitalOcean deployment guide
+- **DATABASE_TROUBLESHOOTING.md** - Database setup troubleshooting
 
 ### Configuration
 All settings are in proper locations:
@@ -160,9 +162,11 @@ whofixesthis/
 ├── package.json          # Node dependencies
 ├── Procfile.dev          # Development processes
 ├── README.md             # Main documentation
-├── QUICKSTART.md         # Quick start
+├── SETUP.md              # Setup instructions
+├── TESTING.md            # Testing guide
 ├── DEPLOYMENT.md         # Production guide
-└── MANIFEST.md           # Feature checklist
+├── KAMAL_DIGITALOCEAN_GUIDE.md  # DigitalOcean deployment
+└── DATABASE_TROUBLESHOOTING.md  # Database troubleshooting
 ```
 
 ---

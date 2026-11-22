@@ -1,0 +1,74 @@
+<div class="max-w-3xl mx-auto">
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="text-3xl font-bold">Contact Report</h1>
+    <%= link_to "Back to reports", admin_contact_reports_path, class: "text-green-700 hover:underline" %>
+  </div>
+
+  <div class="bg-white rounded-lg shadow p-6 mb-6">
+    <dl class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <dt class="text-sm font-semibold text-gray-500">Status</dt>
+        <dd class="mt-1"><%= @contact_report.status.humanize %></dd>
+      </div>
+      <div>
+        <dt class="text-sm font-semibold text-gray-500">Type</dt>
+        <dd class="mt-1"><%= @contact_report.report_type.humanize %></dd>
+      </div>
+      <div>
+        <dt class="text-sm font-semibold text-gray-500">Agency or area</dt>
+        <dd class="mt-1"><%= @contact_report.subject.presence || "Not provided" %></dd>
+      </div>
+      <div>
+        <dt class="text-sm font-semibold text-gray-500">Reply email</dt>
+        <dd class="mt-1"><%= @contact_report.reply_email.presence || "Not provided" %></dd>
+      </div>
+      <div class="md:col-span-2">
+        <dt class="text-sm font-semibold text-gray-500">Source page</dt>
+        <dd class="mt-1">
+          <% if @contact_report.page_path.present? %>
+            <%= link_to @contact_report.page_path, @contact_report.page_path, class: "text-blue-600 hover:underline" %>
+          <% else %>
+            Not recorded
+          <% end %>
+        </dd>
+      </div>
+      <div class="md:col-span-2">
+        <dt class="text-sm font-semibold text-gray-500">Received</dt>
+        <dd class="mt-1"><%= @contact_report.created_at.strftime("%-d %B %Y at %H:%M") %></dd>
+      </div>
+    </dl>
+
+    <div class="mt-6 border-t pt-6">
+      <h2 class="font-semibold mb-2">Message</h2>
+      <div class="text-gray-700"><%= simple_format(@contact_report.message) %></div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-lg shadow p-6">
+    <h2 class="text-xl font-bold mb-4">Review</h2>
+    <%= form_with model: [:admin, @contact_report], local: true do |form| %>
+      <% if @contact_report.errors.any? %>
+        <div class="bg-red-50 border-l-4 border-red-500 p-4 mb-6">
+          <h3 class="text-red-800 font-semibold mb-2"><%= pluralize(@contact_report.errors.count, "error") %> prohibited this update:</h3>
+          <ul class="text-red-700">
+            <% @contact_report.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="mb-4">
+        <%= form.label :status, class: "block font-semibold mb-2" %>
+        <%= form.select :status, ContactReport::STATUSES.map { |status| [status.humanize, status] }, {}, class: "w-full border rounded px-4 py-2 focus:outline-none focus:border-green-500" %>
+      </div>
+
+      <div class="mb-6">
+        <%= form.label :admin_notes, "Internal notes", class: "block font-semibold mb-2" %>
+        <%= form.text_area :admin_notes, rows: 4, class: "w-full border rounded px-4 py-2 focus:outline-none focus:border-green-500" %>
+      </div>
+
+      <%= form.submit "Save review", class: "bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded font-semibold cursor-pointer" %>
+    <% end %>
+  </div>
+</div>

@@ -1,4 +1,10 @@
 class ApplicationController < ActionController::Base
+  COUNTIES_ORDERED = %w[
+    Dublin Cork Galway Limerick Waterford Kildare Meath Wicklow Wexford
+    Tipperary Donegal Mayo Kerry Clare Louth Kilkenny Laois Offaly
+    Westmeath Roscommon Monaghan Cavan Sligo Leitrim Longford Carlow
+  ].freeze
+
   helper_method :current_admin
 
   # Rails 8 workaround: provide action_encoding_template method for routing

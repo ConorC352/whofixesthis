@@ -334,7 +334,7 @@ This app was updated from Rails 7 to Rails 8. The following compatibility issues
 4. ✅ Fixed bin/rails binstub with APP_PATH constant
 5. ✅ Updated config.cache_classes to config.enable_reloading
 
-See `RAILS8_FIXES.md` for detailed technical information.
+These fixes are reflected in the current configuration.
 
 ## Support
 
@@ -357,9 +357,11 @@ See `RAILS8_FIXES.md` for detailed technical information.
 ## Questions?
 
 The app includes comprehensive documentation:
-- `GETTING_STARTED.md` - Quick start guide
-- `TESTING_GUIDE.md` - Feature testing checklist
-- `RAILS8_FIXES.md` - Technical fixes reference
-- `README.md` - Original project documentation
+- `README.md` - Project overview and quick start
+- `SETUP.md` - Detailed setup instructions
+- `TESTING.md` - Testing guide
+- `DEPLOYMENT.md` - Ubuntu deployment guide
+- `KAMAL_DIGITALOCEAN_GUIDE.md` - DigitalOcean deployment guide
+- `DATABASE_TROUBLESHOOTING.md` - Database setup troubleshooting
 
 Good luck! 🚀

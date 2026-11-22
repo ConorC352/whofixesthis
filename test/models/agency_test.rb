@@ -50,4 +50,31 @@ class AgencyTest < ActiveSupport::TestCase
     agency = agencies(:dublin_roads)
     assert_includes agency.problem_categories, problem_categories(:potholes)
   end
+
+  test "recently verified contacts are fresh" do
+    agency = agencies(:dublin_roads)
+    agency.update!(last_verified_at: 1.month.ago)
+
+    assert_equal :fresh, agency.verification_state
+    assert_not agency.needs_verification?
+    assert_match(/Contact verified/, agency.verification_label)
+  end
+
+  test "contacts older than six months need checking" do
+    agency = agencies(:dublin_roads)
+    agency.update!(last_verified_at: 7.months.ago)
+
+    assert_equal :stale, agency.verification_state
+    assert agency.needs_verification?
+    assert_match(/needs checking/, agency.verification_label)
+  end
+
+  test "contacts without a verification date need checking" do
+    agency = agencies(:dublin_roads)
+    agency.update!(last_verified_at: nil)
+
+    assert_equal :unknown, agency.verification_state
+    assert agency.needs_verification?
+    assert_match(/not recorded/, agency.verification_label)
+  end
 end

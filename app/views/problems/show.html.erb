@@ -2,11 +2,13 @@
 
   <%# Back link %>
   <div class="mb-6">
-    <%= link_to root_path(eircode: @eircode), class: "inline-flex items-center gap-2 text-irish hover:text-irish-dark font-semibold" do %>
+    <%= link_to root_path(location_params), class: "inline-flex items-center gap-2 text-irish hover:text-irish-dark font-semibold" do %>
       <%= heroicon "arrow-left", variant: :outline, options: { class: "w-4 h-4" } %>
       Back to categories
       <% if @eircode.present? %>
         <span class="text-gray-400 font-normal text-sm">(<%= @eircode %>)</span>
+      <% elsif @matched_county.present? %>
+        <span class="text-gray-400 font-normal text-sm">(<%= @matched_county %>)</span>
       <% end %>
     <% end %>
   </div>
@@ -14,20 +16,59 @@
   <%# Results heading %>
   <div class="mb-6">
     <h1 class="text-3xl font-bold text-irish-dark"><%= @category.name %></h1>
-    <% if @matched_council.present? %>
+    <% if @no_local_area.present? %>
+      <p class="text-amber-700 mt-1 flex items-center gap-2 text-sm">
+        <%= heroicon "exclamation-triangle", variant: :solid, options: { class: "w-4 h-4 shrink-0" } %>
+        No local agencies found for <%= @no_local_area %> - showing national agencies
+      </p>
+    <% elsif @selected_council.present? %>
       <p class="text-gray-600 mt-1 flex items-center gap-2">
         <%= heroicon "map-pin", variant: :solid, options: { class: "w-4 h-4 text-irish shrink-0" } %>
-        <%= @matched_council.name %>
+        <%= @selected_council.name %>
+      </p>
+    <% elsif @needs_council_selection %>
+      <p class="text-amber-700 mt-1 flex items-center gap-2 text-sm">
+        <%= heroicon "exclamation-triangle", variant: :solid, options: { class: "w-4 h-4 shrink-0" } %>
+        More than one council covers <%= @matched_county %> - go back and choose your council area for precise results
       </p>
     <% elsif @matched_county.present? %>
       <p class="text-amber-700 mt-1 flex items-center gap-2 text-sm">
         <%= heroicon "exclamation-triangle", variant: :solid, options: { class: "w-4 h-4 shrink-0" } %>
-        No local agencies found for <%= @matched_county %> — showing national agencies
+        No local agencies found for <%= @matched_county %> - showing national agencies
       </p>
     <% elsif @eircode_unmatched %>
-      <p class="text-amber-700 mt-1 text-sm">Couldn't match "<%= @eircode %>" to a council — showing all agencies</p>
+      <p class="text-amber-700 mt-1 text-sm">Couldn't match "<%= @eircode %>" to a council - showing all agencies</p>
     <% end %>
   </div>
+
+  <% if @category.emergency_phone.present? %>
+    <div class="bg-red-50 border-l-4 border-red-600 p-5 rounded-xl mb-6">
+      <div class="flex items-start gap-3">
+        <%= heroicon "exclamation-triangle", type: :solid, class: "w-6 h-6 text-red-600 shrink-0 mt-0.5" %>
+        <div class="flex-1">
+          <h2 class="font-bold text-lg text-red-900 mb-1">Call this first</h2>
+          <p class="text-red-800 text-sm mb-3"><%= @category.emergency_guidance %></p>
+          <div class="flex flex-wrap items-center gap-3">
+            <a href="tel:<%= @category.emergency_phone %>" class="hover:text-white py-2 rounded-lg font-bold">
+              Call <%= @category.emergency_phone %>
+            </a>
+            <span class="text-red-800 text-sm">Immediate danger? <a href="tel:112" class="font-bold underline">999/112</a></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% elsif @category.emergency_guidance.present? %>
+    <div class="bg-amber-50 border-l-4 border-amber-500 p-5 rounded-xl mb-6">
+      <div class="flex items-start gap-3">
+        <%= heroicon "exclamation-triangle", type: :solid, class: "w-6 h-6 text-red-600 shrink-0 mt-0.5" %>
+        <div>
+          <h2 class="font-bold text-lg text-amber-900 mb-1">Safety first</h2>
+          <p class="text-amber-900 text-sm"><%= @category.emergency_guidance %></p>
+          <p class="text-amber-900 text-sm mt-2">Immediate danger? <a href="tel:112" class="font-bold underline">999/112</a>. Otherwise, use the contacts below.</p>
+        </div>
+      </div>
+    </div>
+  <% end %>
 
   <%# Agency cards %>
   <% if @agencies.any? %>
@@ -43,6 +84,16 @@
             <% end %>
           </div>
           <p class="text-gray-600 mb-4"><%= agency.description %></p>
+
+          <div class="mb-4 flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full <%= agency.needs_verification? ? "bg-amber-50 text-amber-800" : "bg-green-50 text-green-700" %>">
+              <%= heroicon "exclamation-triangle", variant: :solid, options: { class: "w-3.5 h-3.5 shrink-0" } %>
+              <%= agency.verification_label %>
+            </span>
+            <% if agency.source_url.present? %>
+              <%= link_to "Check official source ↗", agency.source_url, target: "_blank", rel: "noopener", class: "text-irish hover:underline" %>
+            <% end %>
+          </div>
 
           <div class="bg-gray-50 rounded-lg p-4 mb-4 space-y-2 text-sm">
             <% if agency.council.present? %>
@@ -64,6 +115,11 @@
             <% if agency.twitter_url.present? %>
               <p><span class="font-semibold">X / Twitter:</span>
                 <a href="<%= agency.twitter_url %>" target="_blank" class="text-irish hover:underline"><%= agency.twitter_url %></a>
+              </p>
+            <% end %>
+            <% if agency.bluesky_url.present? %>
+              <p><span class="font-semibold">Bluesky:</span>
+                <a href="<%= agency.bluesky_url %>" target="_blank" class="text-blue-600 hover:underline"><%= agency.bluesky_url %></a>
               </p>
             <% end %>
           </div>
@@ -91,6 +147,11 @@
                 Post on X
               </a>
             <% end %>
+            <% if agency.bluesky_url.present? %>
+              <a href="<%= agency.bluesky_url %>" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
+                Bluesky
+              </a>
+            <% end %>
           </div>
         </div>
       <% end %>
@@ -99,44 +160,69 @@
     <div class="bg-yellow-50 border-l-4 border-yellow-500 p-6 rounded-xl">
       <p class="text-yellow-800">
         No agencies found for this category in your area.
-        <%= link_to "Try a different category", root_path(eircode: @eircode), class: "font-semibold underline" %>
+        <%= link_to "Try a different category", root_path(location_params), class: "font-semibold underline" %>
       </p>
     </div>
   <% end %>
 
-  <%# Email template %>
+  <%# Email drafts %>
   <% if @agencies.any? && @category.email_template.present? %>
-    <div class="bg-white rounded-2xl shadow-md p-6 mt-6 border-t-4 border-irish">
+    <% council_name = @selected_council&.name || @matched_county %>
+    <% drafts = @agencies.map { |agency| email_draft_text(@category.email_template, agency: agency, eircode: @eircode, council_name: council_name) } %>
+    <div class="bg-white rounded-2xl shadow-md p-6 mt-6 border-t-4 border-irish" data-controller="email-draft">
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center gap-2">
           <%= heroicon "envelope", variant: :solid, options: { class: "w-5 h-5 text-irish" } %>
-          <h2 class="text-lg font-bold text-gray-800">Email Template</h2>
+          <h2 class="text-lg font-bold text-gray-800">Email drafts</h2>
         </div>
         <button id="copy-btn"
-                onclick="copyTemplate()"
+                onclick="copyTemplate(this)"
                 class="flex items-center gap-2 bg-irish hover:bg-irish-dark text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors">
           <%= heroicon "clipboard-document", variant: :outline, options: { class: "w-4 h-4" } %>
           Copy to Clipboard
         </button>
       </div>
       <p class="text-gray-500 text-sm mb-4">
-        Edit the template below — replace the
-        <span class="bg-yellow-100 text-yellow-800 px-1 rounded font-mono text-xs">[PLACEHOLDERS]</span>
-        with your details, then copy.
-        <% first_agency = @agencies.first %>
-        <% if first_agency.email.present? %>
-          Send to: <a href="mailto:<%= first_agency.email %>" class="text-irish hover:underline font-medium"><%= first_agency.email %></a>
+        Choose an agency, edit the draft, then copy or open it in your email app.
+        <% if @eircode.blank? && council_name.present? %>
+          Council details are filled in where the template asks for an Eircode.
+        <% elsif @eircode.blank? %>
+          Add your Eircode or nearest address where the template asks for one.
         <% end %>
       </p>
-      <% template_text = @category.email_template.gsub('[AGENCY]', @agencies.first&.name || @category.name) %>
-      <textarea id="email-template"
-                rows="18"
-                class="w-full bg-gray-50 border border-gray-200 rounded-xl p-5 text-sm text-gray-700 font-mono leading-relaxed focus:outline-none focus:border-irish focus:ring-1 focus:ring-irish resize-none"><%= template_text %></textarea>
+      <div class="flex flex-wrap gap-2 mb-4">
+        <% @agencies.each_with_index do |agency, index| %>
+          <button type="button"
+                  data-email-draft-target="button"
+                  data-action="click->email-draft#select"
+                  data-index="<%= index %>"
+                  aria-pressed="<%= index.zero? %>"
+                  class="px-3 py-2 rounded-lg text-sm font-semibold transition-colors <%= index.zero? ? "bg-irish text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200" %>">
+            <%= agency.name %>
+          </button>
+        <% end %>
+      </div>
+      <% @agencies.each_with_index do |agency, index| %>
+        <% draft = drafts[index] %>
+        <div data-email-draft-target="recipient" data-index="<%= index %>" class="text-sm mb-3 <%= "hidden" unless index.zero? %>">
+          <% if agency.email.present? %>
+            Send to: <a href="mailto:<%= agency.email %>" class="text-irish hover:underline font-medium"><%= agency.email %></a>
+            <a href="<%= prefilled_email_link(agency, draft) %>" class="text-irish hover:underline font-semibold ml-3">Open email app ↗</a>
+          <% else %>
+            No email listed for <%= agency.name %> - use the phone or website above.
+          <% end %>
+        </div>
+        <textarea data-email-draft-target="draft"
+                  data-index="<%= index %>"
+                  rows="18"
+                  class="w-full bg-gray-50 border border-gray-200 rounded-xl p-5 text-sm text-gray-700 font-mono leading-relaxed focus:outline-none focus:border-irish focus:ring-1 focus:ring-irish resize-none <%= "hidden" unless index.zero? %>"><%= draft %></textarea>
+      <% end %>
     </div>
 
     <script>
-      function copyTemplate() {
-        var text = document.getElementById('email-template').value;
+      function copyTemplate(button) {
+        var container = button.closest('[data-controller="email-draft"]');
+        var text = container.querySelector('textarea[data-email-draft-target="draft"]:not(.hidden)').value;
         navigator.clipboard.writeText(text).then(function() {
           var btn = document.getElementById('copy-btn');
           btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M19.916 4.626a.75.75 0 01.208 1.04l-9 13.5a.75.75 0 01-1.154.114l-6-6a.75.75 0 011.06-1.06l5.353 5.353 8.493-12.739a.75.75 0 011.04-.208z" clip-rule="evenodd"/></svg> Copied!';

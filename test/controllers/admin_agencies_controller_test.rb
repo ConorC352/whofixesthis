@@ -56,6 +56,16 @@ class Admin::AgenciesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Updated Agency Name", agency.reload.name
   end
 
+  test "update saves Bluesky URL" do
+    agency = agencies(:dublin_roads)
+    bluesky_url = "https://bsky.app/profile/newagency.bsky.social"
+    patch admin_agency_path(agency), params: {
+      agency: { name: agency.name, description: agency.description, phone: agency.phone, council_id: agency.council_id, bluesky_url: bluesky_url }
+    }
+    assert_redirected_to admin_agencies_path
+    assert_equal bluesky_url, agency.reload.bluesky_url
+  end
+
   test "destroy removes agency" do
     agency = agencies(:cork_roads)
     assert_difference "Agency.count", -1 do

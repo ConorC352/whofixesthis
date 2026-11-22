@@ -1,4 +1,6 @@
 class Agency < ApplicationRecord
+  VERIFICATION_STALE_AFTER = 6.months
+
   has_many :agency_category_mappings
   has_many :problem_categories, through: :agency_category_mappings
   has_many :contact_channels
@@ -11,6 +13,29 @@ class Agency < ApplicationRecord
 
   scope :national, -> { where(national: true) }
   scope :local,    -> { where(national: false) }
+  scope :needs_verification, -> {
+    where(last_verified_at: nil).or(where("last_verified_at < ?", VERIFICATION_STALE_AFTER.ago))
+  }
+
+  def verification_state
+    return :unknown if last_verified_at.blank?
+    last_verified_at < VERIFICATION_STALE_AFTER.ago ? :stale : :fresh
+  end
+
+  def needs_verification?
+    verification_state != :fresh
+  end
+
+  def verification_label
+    case verification_state
+    when :fresh
+      "Contact verified #{last_verified_at.strftime('%-d %B %Y')}"
+    when :stale
+      "Contact last verified #{last_verified_at.strftime('%-d %B %Y')} - needs checking"
+    else
+      "Contact verification date not recorded"
+    end
+  end
 
   private
 

@@ -1,11 +1,18 @@
-﻿<div class="max-w-4xl mx-auto">
+﻿<% content_for :head do %>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.49.0/dist/apexcharts.min.js" defer></script>
+<% end %>
+
+<div class="max-w-4xl mx-auto">
   <div class="mb-8">
     <h1 class="text-4xl font-bold text-irish-dark mb-2">Issue Trends</h1>
-    <p class="text-gray-500">Based on <%= number_with_delimiter(@total_lookups) %> anonymous lookups &mdash; no personal data is ever collected.</p>
+    <p class="text-gray-500">Based on <%= number_with_delimiter(@total_lookups) %> anonymous lookups - no personal data is ever collected.</p>
+    <p class="mt-4 text-gray-500">Aside from the weather what local issues are people complaining about most in Ireland?</p>
   </div>
 
   <div class="bg-white rounded-2xl shadow-md p-8 mb-8">
-    <h2 class="text-xl font-bold text-gray-800 mb-6">Most Looked-Up Issues &mdash; Nationwide</h2>
+    <h2 class="text-xl font-bold text-gray-800 mb-6">Most Looked-Up Issues - Nationwide</h2>
     <% if @national_top.any? %>
       <% max = @national_top.values.first.to_f %>
       <div class="space-y-4">
@@ -38,7 +45,7 @@
         <p class="text-gray-500 text-sm mt-1">Weekly lookup volume per issue category</p>
       </div>
       <div class="flex gap-3 items-center flex-wrap">
-        <select id="trend-county" class="border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-irish">
+        <select id="trend-county" class="min-w-[9rem] border rounded-lg pl-3 pr-10 py-2 text-sm focus:outline-none focus:border-irish">
           <option value="national">Nationwide</option>
           <% StatsController::COUNTIES_ORDERED.each do |county| %>
             <option value="<%= county %>"><%= county %></option>
@@ -56,7 +63,7 @@
 
   <div class="bg-white rounded-2xl shadow-md p-8 mb-8">
     <h2 class="text-xl font-bold text-gray-800 mb-2">Top Issues by County</h2>
-    <p class="text-gray-500 text-sm mb-6">Click any county to see its most reported issues.</p>
+    <p class="text-gray-500 text-sm mb-6">Click any county to see its most looked-up issues.</p>
     <div class="flex flex-col lg:flex-row gap-6">
       <div id="ireland-map" class="rounded-xl overflow-hidden border border-gray-100 lg:flex-1" style="height: 480px; min-width: 0;"></div>
       <div class="lg:w-64 flex-shrink-0">
@@ -80,7 +87,7 @@
   </div>
 
   <p class="text-xs text-gray-400 text-center mt-4">
-    Data is anonymised &mdash; only county and issue type are recorded, never Eircodes or personal details.
+    Data is anonymised - only county and issue type are recorded, never Eircodes or personal details.
   </p>
 </div>
 
@@ -123,7 +130,9 @@
 
   function normalise(props) {
     var r = props.NAME_1||props.NAME_TAG||props.COUNTY||props.name||props.NAME||props.county||'';
-    return r.replace(/^Co\.?\s*/i,'').replace(/^County\s*/i,'').replace(/\s+City\s+and\s+County$/i,'').replace(/\s+City$/i,'').replace(/\s+County$/i,'').trim();
+    if ((!r || r === 'NA') && props.VARNAME_1) r = props.VARNAME_1;
+    if (r === 'Corcaigh') r = 'Cork';
+    return r.replace(/^Co(?:\.|\s+)/i,'').replace(/^County\s+/i,'').replace(/\s+City\s+and\s+County$/i,'').replace(/\s+City$/i,'').replace(/\s+County$/i,'').trim();
   }
 
   function showCounty(name) {

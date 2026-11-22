@@ -12,6 +12,7 @@
             <th class="px-6 py-3 text-left font-semibold">Name</th>
             <th class="px-6 py-3 text-left font-semibold">Council / Type</th>
             <th class="px-6 py-3 text-left font-semibold">Categories</th>
+            <th class="px-6 py-3 text-left font-semibold">Verified</th>
             <th class="px-6 py-3 text-left font-semibold">Actions</th>
           </tr>
         </thead>
@@ -21,6 +22,12 @@
               <td class="px-6 py-4 font-semibold"><%= agency.name %></td>
               <td class="px-6 py-4"><%= agency.national? ? content_tag(:span, raw("#{irish_flag_icon} National"), class: "inline-flex items-center gap-1") : agency.council&.name %></td>
               <td class="px-6 py-4 text-sm text-gray-600"><%= agency.problem_categories.map(&:name).join(", ").presence || "—" %></td>
+              <td class="px-6 py-4 text-sm">
+                <span class="<%= agency.needs_verification? ? "text-amber-700 font-semibold" : "text-gray-600" %>"><%= agency.verification_label %></span>
+                <% if agency.source_url.present? %>
+                  <%= link_to "Source", agency.source_url, target: "_blank", rel: "noopener", class: "text-blue-600 hover:underline ml-2" %>
+                <% end %>
+              </td>
               <td class="px-6 py-4">
                 <%= link_to "Edit", edit_admin_agency_path(agency), class: "text-green-600 hover:underline mr-4" %>
                 <%= link_to "Delete", admin_agency_path(agency), data: { turbo_method: :delete, turbo_confirm: "Are you sure?" }, class: "text-red-500 hover:underline" %>

@@ -49,7 +49,7 @@ module Admin
     private
 
     def agency_params
-      params.require(:agency).permit(:name, :description, :phone, :email, :website, :twitter_url, :council_id, :national)
+      params.require(:agency).permit(:name, :description, :phone, :email, :website, :twitter_url, :bluesky_url, :council_id, :national, :source_url, :last_verified_at)
     end
 
     def sync_categories(agency)
