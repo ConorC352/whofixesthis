@@ -1,0 +1,37 @@
+<div class="max-w-3xl mx-auto">
+  <div class="mb-8">
+    <h1 class="text-4xl font-bold text-irish-dark mb-2">About &amp; FAQ</h1>
+    <p class="text-gray-600">WhoFixesThis.ie helps you find the Irish council or agency responsible for a local issue, with a ready-made email you can send.</p>
+  </div>
+
+  <details class="bg-white rounded-xl shadow-sm p-5 mb-4" open>
+    <summary class="font-semibold text-irish-dark cursor-pointer">What happens when I enter an Eircode?</summary>
+    <p class="mt-3 text-gray-600">We use it only to work out your county and council area. Eircodes are never saved to our database.</p>
+  </details>
+
+  <details class="bg-white rounded-xl shadow-sm p-5 mb-4">
+    <summary class="font-semibold text-irish-dark cursor-pointer">What data is collected when I browse?</summary>
+    <p class="mt-3 text-gray-600">We record an anonymous lookup containing only the county, the issue category and the time. It is used for the Issue Trends page. No name, address or Eircode is stored.</p>
+  </details>
+
+  <details class="bg-white rounded-xl shadow-sm p-5 mb-4">
+    <summary class="font-semibold text-irish-dark cursor-pointer">Is personal data ever stored?</summary>
+    <p class="mt-3 text-gray-600">Browsing is anonymous. The only place you can choose to give us personal data is the contact form: if you enter an email address, we store it with your message so we can follow up. That email is not used for anything else.</p>
+  </details>
+
+  <details class="bg-white rounded-xl shadow-sm p-5 mb-4">
+    <summary class="font-semibold text-irish-dark cursor-pointer">Do you use analytics or tracking cookies?</summary>
+    <p class="mt-3 text-gray-600">No advertising or analytics trackers. We use one essential session cookie for the site to work. The Issue Trends page loads map and chart libraries from public CDNs and map tiles from OpenStreetMap, so those services may see your IP address.</p>
+  </details>
+
+  <details class="bg-white rounded-xl shadow-sm p-5 mb-4">
+    <summary class="font-semibold text-irish-dark cursor-pointer">Who can see reports sent through the contact form?</summary>
+    <p class="mt-3 text-gray-600">Only site administrators can read them, and they are used to fix incorrect contact details or missing agencies.</p>
+  </details>
+
+  <p class="mt-6 text-sm text-gray-500">
+    Want to change or remove something you sent us? Use the
+    <%= link_to "contact form", new_contact_report_path, class: "text-irish hover:underline font-semibold" %>
+    and let us know.
+  </p>
+</div>
