@@ -149,6 +149,7 @@
             <% end %>
             <% if agency.bluesky_url.present? %>
               <a href="<%= agency.bluesky_url %>" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
+                <%= bluesky_icon %>
                 Bluesky
               </a>
             <% end %>
