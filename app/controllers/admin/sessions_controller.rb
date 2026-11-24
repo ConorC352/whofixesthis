@@ -1,7 +1,5 @@
 module Admin
-  class SessionsController < ApplicationController
-    skip_before_action :require_admin, only: [:new, :create]
-
+  class SessionsController < ::ApplicationController
     MAX_FAILED_ATTEMPTS = 5
     LOCKOUT_DURATION = 10.minutes
 

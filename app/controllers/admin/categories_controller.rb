@@ -39,7 +39,7 @@ module Admin
     private
 
     def category_params
-      params.require(:problem_category).permit(:name, :description)
+      params.require(:problem_category).permit(:name, :description, :emergency_phone, :emergency_guidance, :email_template)
     end
   end
 end

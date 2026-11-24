@@ -19,9 +19,25 @@
         <%= form.text_field :name, class: "w-full border rounded px-4 py-2 focus:outline-none focus:border-blue-500" %>
       </div>
 
-      <div class="mb-6">
+      <div class="mb-4">
         <%= form.label :description, class: "block font-semibold mb-2" %>
         <%= form.text_area :description, rows: 4, class: "w-full border rounded px-4 py-2 focus:outline-none focus:border-blue-500" %>
+      </div>
+
+      <div class="mb-4">
+        <%= form.label :emergency_phone, class: "block font-semibold mb-2" %>
+        <%= form.text_field :emergency_phone, class: "w-full border rounded px-4 py-2 focus:outline-none focus:border-blue-500" %>
+      </div>
+
+      <div class="mb-4">
+        <%= form.label :emergency_guidance, class: "block font-semibold mb-2" %>
+        <%= form.text_area :emergency_guidance, rows: 3, class: "w-full border rounded px-4 py-2 focus:outline-none focus:border-blue-500" %>
+      </div>
+
+      <div class="mb-6">
+        <%= form.label :email_template, class: "block font-semibold mb-2" %>
+        <%= form.text_area :email_template, rows: 14, class: "w-full border rounded px-4 py-2 font-mono text-sm focus:outline-none focus:border-blue-500" %>
+        <p class="text-sm text-gray-500 mt-1">First line must start with "Subject:". Use [AGENCY], [EIRCODE], [COUNCIL] and [YOUR ...] placeholders.</p>
       </div>
 
       <div class="flex gap-4">
