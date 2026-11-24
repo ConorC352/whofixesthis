@@ -49,7 +49,7 @@
           <h2 class="font-bold text-lg text-red-900 mb-1">Call this first</h2>
           <p class="text-red-800 text-sm mb-3"><%= @category.emergency_guidance %></p>
           <div class="flex flex-wrap items-center gap-3">
-            <a href="tel:<%= @category.emergency_phone %>" class="hover:text-white py-2 rounded-lg font-bold">
+            <a href="tel:<%= @category.emergency_phone %>" class="py-2 rounded-lg font-bold">
               Call <%= @category.emergency_phone %>
             </a>
             <span class="text-red-800 text-sm">Immediate danger? <a href="tel:112" class="font-bold underline">999/112</a></span>
