@@ -8,6 +8,7 @@ class AgencyLinkCheckRunner
   def call
     checked = 0
     issues = 0
+    ignored_issues = 0
 
     Agency.find_each do |agency|
       results = FIELDS.filter_map do |field|
@@ -29,10 +30,16 @@ class AgencyLinkCheckRunner
       )
 
       checked += 1
-      issues += 1 if failures.any?
+      if failures.any?
+        if agency.link_ignored?
+          ignored_issues += 1
+        else
+          issues += 1
+        end
+      end
     end
 
-    { checked: checked, issues: issues }
+    { checked: checked, issues: issues, ignored_issues: ignored_issues }
   end
 
   private
