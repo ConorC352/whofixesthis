@@ -44,15 +44,19 @@
               <path d="M22 20l5-5 3 3-5 5z" fill="#fff"/>
             </svg>
             <span class="leading-tight">
-              <span class="block text-xl sm:text-2xl font-bold tracking-tight">WhoFixesThis.ie</span>
+              <span class="block text-base sm:text-2xl font-bold tracking-tight">WhoFixesThis.ie</span>
               <span class="hidden sm:block text-xs font-normal text-irish-light">Finding the right agency, usually.</span>
             </span>
           <% end %>
           <div class="flex gap-2 items-center">
-            <%= link_to "Browse by location", browse_path, class: "text-white hover:bg-irish-dark hover:text-irish-light px-3 py-2 rounded text-sm font-medium whitespace-nowrap" %>
-            <%= link_to stats_path, class: "flex items-center text-white gap-1.5 bg-white/10 border border-white/20 hover:bg-white/20 hover:text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap" do %>
+            <%= link_to browse_path, class: "text-white hover:bg-irish-dark hover:text-irish-light px-2 py-2 rounded text-sm font-medium whitespace-nowrap" do %>
+              <span class="hidden sm:inline">Browse by location</span>
+              <span class="sm:hidden">Browse</span>
+            <% end %>
+            <%= link_to stats_path, class: "flex items-center text-white gap-1.5 bg-white/10 border border-white/20 hover:bg-white/20 hover:text-white px-2 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap" do %>
               <%= heroicon "presentation-chart-line", variant: :outline, options: { class: "w-4 h-4" } %>
-              Issue Trends
+              <span class="hidden sm:inline">Issue Trends</span>
+              <span class="sm:hidden">Trends</span>
             <% end %>
             <% if current_admin %>
               <%= link_to "Admin", admin_root_path, class: "text-white hover:bg-irish-dark hover:text-irish-light px-3 py-2 rounded" %>

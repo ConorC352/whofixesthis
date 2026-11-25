@@ -26,6 +26,7 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "a[href=?]", stats_path, text: /Issue Trends/
+    assert_select "a[href=?] span", stats_path, text: "Trends"
   end
 
   test "header hides admin login from visitors" do
@@ -436,7 +437,8 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_response :success
-    assert_select "a[href=?]", browse_path, text: "Browse by location"
+    assert_select "a[href=?]", browse_path, text: /Browse by location/
+    assert_select "a[href=?] span", browse_path, text: "Browse"
   end
 
   test "browse page links back to the guided flow" do
