@@ -1,9 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
+    <% page_title = content_for?(:page_title) ? yield(:page_title) : "WhoFixesThis.ie — Find who fixes local issues in Ireland" %>
+    <% meta_description = content_for?(:meta_description) ? yield(:meta_description) : "WhoFixesThis.ie helps you find the right Irish council or agency contact for local issues like potholes, street lighting, waste, parking and more." %>
+    <% meta_image = content_for?(:meta_image) ? yield(:meta_image) : "#{request.base_url}/social-preview.png" %>
+    <% canonical_url = request.base_url + request.path %>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>WhoFixesThis.ie</title>
+    <title><%= page_title %></title>
+    <link rel="canonical" href="<%= canonical_url %>">
+    <meta name="description" content="<%= meta_description %>">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="WhoFixesThis.ie">
+    <meta property="og:title" content="<%= page_title %>">
+    <meta property="og:description" content="<%= meta_description %>">
+    <meta property="og:image" content="<%= meta_image %>">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="<%= canonical_url %>">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="<%= page_title %>">
+    <meta name="twitter:description" content="<%= meta_description %>">
+    <meta name="twitter:image" content="<%= meta_image %>">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 

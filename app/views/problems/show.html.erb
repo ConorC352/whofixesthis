@@ -1,3 +1,6 @@
+<% content_for :page_title, "#{@category.name} contacts | WhoFixesThis.ie" %>
+<% content_for :meta_description, "Find Irish council and agency contacts for #{@category.name}, including phone, email, website and ready-made report drafts." %>
+
 <div class="max-w-2xl mx-auto">
   <%= render "flow_steps", current_step: 3 if @guided %>
 

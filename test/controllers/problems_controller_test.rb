@@ -409,6 +409,22 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     assert_select "textarea", text: /Eircode: Dublin City Council/
   end
 
+  test "homepage has seo and social meta tags" do
+    get root_path
+
+    assert_response :success
+    assert_select "title", text: /WhoFixesThis\.ie — Find who fixes local issues in Ireland/
+    assert_select "meta[name='description'][content*=?]", "WhoFixesThis.ie helps you find the right Irish council"
+    assert_select "meta[property='og:title'][content*=?]", "WhoFixesThis.ie — Find who fixes local issues"
+    assert_select "meta[property='og:description'][content*=?]", "right Irish council"
+    assert_select "meta[property='og:image'][content*=?]", "social-preview.png"
+    assert_select "meta[property='og:site_name'][content=?]", "WhoFixesThis.ie"
+    assert_select "meta[name='twitter:card'][content=?]", "summary_large_image"
+    assert_select "meta[name='twitter:title'][content*=?]", "WhoFixesThis.ie — Find who fixes local issues"
+    assert_select "meta[name='twitter:description'][content*=?]", "right Irish council"
+    assert_select "meta[name='twitter:image'][content*=?]", "social-preview.png"
+  end
+
   test "header links to the guided flow" do
     get root_path
 
@@ -428,6 +444,7 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     get find_path
 
     assert_response :success
+    assert_select "title", text: /Find the right council or agency \| WhoFixesThis\.ie/
     assert_select "h1", text: /Find the right contact/
     assert_select "h2", text: /What needs fixing/
     assert_select "a", text: /Pothole/
