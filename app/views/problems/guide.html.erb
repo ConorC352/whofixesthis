@@ -1,0 +1,128 @@
+<div class="max-w-3xl mx-auto">
+  <%= render "flow_steps", current_step: @selected_category ? 2 : 1 %>
+
+  <div class="text-center mb-8">
+    <h1 class="text-4xl font-bold text-irish mb-3">Find the right contact</h1>
+    <p class="text-lg text-gray-500">Two quick steps. We’ll show you who to contact and how to report it.</p>
+  </div>
+
+  <% if @selected_category.nil? %>
+    <section class="bg-white rounded-2xl shadow-md p-6 sm:p-8">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+        <h2 class="text-2xl font-bold text-irish-dark">1. What needs fixing?</h2>
+        <span class="text-sm font-semibold text-gray-400">Step 1 of 2</span>
+      </div>
+      <p class="text-gray-500 mb-6">Choose the closest match. You can change it later.</p>
+
+      <div class="grid sm:grid-cols-2 gap-3">
+        <% @categories.each do |category| %>
+          <%= link_to find_path({ category_id: category.id }.merge(location_params)),
+                      class: "group flex items-center justify-between gap-4 border-2 border-irish rounded-xl px-5 py-4 hover:bg-irish-lighter hover:shadow-md transition-all" do %>
+            <span>
+              <span class="block font-bold text-irish-darker"><%= category.name %></span>
+              <span class="block text-sm text-gray-500 mt-0.5"><%= category.description %></span>
+            </span>
+            <span class="text-irish text-xl group-hover:translate-x-1 transition-transform" aria-hidden="true">→</span>
+          <% end %>
+        <% end %>
+      </div>
+
+      <p class="text-sm text-gray-500 mt-6">
+        Immediate danger? <a href="tel:112" class="font-bold text-red-700 underline">Call 999/112</a>.
+        This tool is for non-emergency local issues.
+      </p>
+    </section>
+  <% else %>
+    <section class="bg-white rounded-2xl shadow-md p-6 sm:p-8">
+      <div class="mb-5">
+        <%= link_to find_path(location_params), class: "inline-flex items-center gap-2 text-irish hover:text-irish-dark font-semibold" do %>
+          <%= heroicon "arrow-left", type: :outline, class: "w-4 h-4" %>
+          Back to issue types
+        <% end %>
+      </div>
+
+      <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+        <h2 class="text-2xl font-bold text-irish-dark">2. Where is it?</h2>
+        <span class="text-sm font-semibold text-gray-400">Step 2 of 2</span>
+      </div>
+      <p class="text-gray-500 mb-2">
+        <strong class="text-gray-800"><%= @selected_category.name %></strong>.
+        <%= link_to "Change", find_path(location_params), class: "font-semibold underline" %>
+      </p>
+
+      <%= form_with url: problem_path(@selected_category), method: :get, local: true do |f| %>
+        <%= f.hidden_field :flow, value: "guided" %>
+
+        <% if @county_browse %>
+          <%= f.hidden_field :browse, value: "county" %>
+
+          <label class="block text-lg font-semibold text-gray-700 mb-2">Choose your county</label>
+          <p class="text-sm text-gray-500 mb-4">No Eircode needed. Pick the county where the issue is.</p>
+          <%= f.select :county,
+                options_for_select(@counties, @matched_county),
+                { prompt: "Select a county" },
+                class: "w-full border-2 rounded-xl px-4 py-3 text-base focus:outline-none focus:border-irish",
+                data: { controller: "council-selector", action: "change->council-selector#submit" } %>
+
+          <% if @county_councils.size > 1 %>
+            <div class="mt-4">
+              <%= f.label :council_id, "Which council area?", class: "block text-sm font-semibold text-gray-700 mb-2" %>
+              <%= f.select :council_id,
+                    options_from_collection_for_select(@county_councils, :id, :name, @selected_council&.id),
+                    { prompt: "Choose your council area" },
+                    class: "w-full border-2 rounded-xl px-4 py-3 text-base focus:outline-none focus:border-irish",
+                    data: { controller: "council-selector", action: "change->council-selector#submit" } %>
+            </div>
+          <% end %>
+
+          <div class="mt-5 flex flex-wrap items-center gap-4">
+            <noscript>
+              <%= f.submit "Show contacts →", class: "bg-irish hover:bg-irish-dark text-white px-6 py-3 rounded-xl font-bold cursor-pointer" %>
+            </noscript>
+            <%= link_to "Use Eircode instead", find_path({ eircode: @eircode, category_id: @selected_category.id }.compact), class: "text-irish hover:underline text-sm font-semibold" %>
+          </div>
+        <% else %>
+          <label class="block text-lg font-semibold text-gray-700 mb-2">Enter your Eircode</label>
+          <p class="text-sm text-gray-500 mb-4">Or browse by county if you don’t know the Eircode.</p>
+          <div class="flex gap-3">
+            <%= f.text_field :eircode,
+                  value: @eircode,
+                  placeholder: "e.g. D01 X2Y3",
+                  maxlength: 8,
+                  class: "flex-1 border-2 rounded-xl px-5 py-3 text-xl tracking-widest uppercase font-mono focus:outline-none focus:border-irish",
+                  autocomplete: "postal-code",
+                  autofocus: @eircode.blank? %>
+            <%= f.submit "Show contacts →", class: "shrink-0 bg-irish hover:bg-irish-dark text-white px-5 py-3 rounded-xl font-bold cursor-pointer" %>
+          </div>
+
+          <div class="mt-4">
+            <%= link_to "No Eircode? Browse by county",
+                  find_path({ browse: "county", county: @matched_county, council_id: @selected_council&.id, category_id: @selected_category.id }.compact),
+                  class: "text-irish hover:underline text-sm font-semibold" %>
+          </div>
+
+          <% if @county_councils.size > 1 %>
+            <div class="mt-4">
+              <%= f.label :council_id, "Which council area?", class: "block text-sm font-semibold text-gray-700 mb-2" %>
+              <%= f.select :council_id,
+                    options_from_collection_for_select(@county_councils, :id, :name, @selected_council&.id),
+                    { prompt: "Choose your council area" },
+                    class: "w-full border-2 rounded-xl px-4 py-3 text-base focus:outline-none focus:border-irish",
+                    data: { controller: "council-selector", action: "change->council-selector#submit" } %>
+            </div>
+          <% end %>
+        <% end %>
+
+        <% if @eircode_unmatched %>
+          <p class="mt-4 text-amber-700 text-sm">Couldn’t match “<%= @eircode %>”. You can still browse county or try another Eircode.</p>
+        <% elsif @county_unmatched %>
+          <p class="mt-4 text-amber-700 text-sm">Couldn’t match “<%= params[:county] %>”. Choose a county above.</p>
+        <% elsif @needs_council_selection %>
+          <p class="mt-4 text-amber-700 text-sm">More than one council covers <%= @matched_county %>. Choose your council area above for exact results.</p>
+        <% elsif @selected_council.present? %>
+          <p class="mt-4 text-irish text-sm font-medium">Showing results for <strong><%= @selected_council.name %></strong></p>
+        <% end %>
+      <% end %>
+    </section>
+  <% end %>
+</div>

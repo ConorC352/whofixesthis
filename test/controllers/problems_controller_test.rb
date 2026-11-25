@@ -408,4 +408,69 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     assert_select "textarea", text: /Council:\s+Dublin City Council/
     assert_select "textarea", text: /Eircode: Dublin City Council/
   end
+
+  test "header links to the guided flow" do
+    get root_path
+
+    assert_response :success
+    assert_select "a[href=?]", find_path, text: "Find help"
+  end
+
+  test "homepage hero links to the guided flow" do
+    get root_path
+
+    assert_response :success
+    assert_select "a[href=?]", find_path, text: /Find who fixes it/
+    assert_select "a[href=?]", root_path(browse: "county"), text: "Browse by county", count: 0
+  end
+
+  test "guided flow starts with the what step" do
+    get find_path
+
+    assert_response :success
+    assert_select "h1", text: /Find the right contact/
+    assert_select "h2", text: /What needs fixing/
+    assert_select "a", text: /Pothole/
+    assert_select "a", text: /Drainage/
+    assert_select "details", count: 0
+    assert_select "input[name=eircode]", count: 0
+  end
+
+  test "guided flow asks for location after a category is chosen" do
+    category = problem_categories(:potholes)
+
+    get find_path, params: { category_id: category.id }
+
+    assert_response :success
+    assert_select "h2", text: /Where is it/
+    assert_select "input[name=eircode]"
+    assert_select "form[action=?]", problem_path(category)
+    assert_select "input[name=flow][value=guided]"
+    assert_select "a[href=?]", find_path, text: /Back to issue types/
+  end
+
+  test "guided results page links back to the guided location step" do
+    category = problem_categories(:potholes)
+
+    get problem_path(category), params: { eircode: "D01 X2Y3", flow: "guided" }
+
+    assert_response :success
+    assert_select "a[href*='category_id=#{category.id}']", text: /Back to location/
+    assert_select "a[href*='flow=guided']"
+    assert_select "ol[aria-label=?]", "Progress"
+    assert_select "svg.text-irish", minimum: 1
+  end
+
+  test "guided flow preserves the chosen category when a council is needed" do
+    Council.create!(name: "Galway City Council", county: "Galway", website: "https://www.galwaycity.ie")
+    Council.create!(name: "Galway County Council", county: "Galway", website: "https://www.galway.ie")
+    category = problem_categories(:potholes)
+
+    get problem_path(category), params: { eircode: "H91 X2Y3", flow: "guided" }
+
+    assert_response :redirect
+    assert_match %r{/find\?}, response.location
+    assert_match(/category_id=#{category.id}/, response.location)
+    assert_match(/flow=guided/, response.location)
+  end
 end

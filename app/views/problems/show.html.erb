@@ -1,10 +1,13 @@
 <div class="max-w-2xl mx-auto">
+  <%= render "flow_steps", current_step: 3 if @guided %>
+
+  <% back_path = @guided ? find_path(location_params.merge(category_id: @category.id)) : root_path(location_params) %>
 
   <%# Back link %>
   <div class="mb-6">
-    <%= link_to root_path(location_params), class: "inline-flex items-center gap-2 text-irish hover:text-irish-dark font-semibold" do %>
+    <%= link_to back_path, class: "inline-flex items-center gap-2 text-irish hover:text-irish-dark font-semibold" do %>
       <%= heroicon "arrow-left", variant: :outline, options: { class: "w-4 h-4" } %>
-      Back to categories
+      <%= @guided ? "Back to location" : "Back to categories" %>
       <% if @eircode.present? %>
         <span class="text-gray-400 font-normal text-sm">(<%= @eircode %>)</span>
       <% elsif @matched_county.present? %>
@@ -161,7 +164,7 @@
     <div class="bg-yellow-50 border-l-4 border-yellow-500 p-6 rounded-xl">
       <p class="text-yellow-800">
         No agencies found for this category in your area.
-        <%= link_to "Try a different category", root_path(location_params), class: "font-semibold underline" %>
+        <%= link_to @guided ? "Choose a different category" : "Try a different category", back_path, class: "font-semibold underline" %>
       </p>
     </div>
   <% end %>

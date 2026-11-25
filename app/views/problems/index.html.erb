@@ -2,6 +2,9 @@
   <div class="text-center mb-10">
     <h1 class="text-5xl font-bold text-irish mb-3">Who Fixes This?</h1>
     <p class="text-xl text-gray-500">Report local issues to the right council department or national agency - ready-made emails, phone, website and social links.</p>
+    <div class="mt-6 flex items-center justify-center">
+      <%= link_to "Find who fixes it →", find_path, class: "inline-flex items-center justify-center bg-irish hover:bg-irish-dark text-white hover:!text-white px-8 py-3.5 rounded-xl text-lg font-bold shadow-sm transition-colors" %>
+    </div>
   </div>
 
   <%# Step 1: Eircode input %>
@@ -82,7 +85,7 @@
         </p>
       <% elsif @selected_council.present? %>
         <p class="mt-3 text-irish text-sm font-medium flex items-center gap-1">
-          <%= heroicon "check-circle", variant: :solid, options: { class: "w-4 h-4 shrink-0" } %>
+          <%= heroicon "check-circle", type: :solid, class: "w-4 h-4 text-irish shrink-0" %>
           Showing results for <strong><%= @selected_council.name %></strong>
         </p>
       <% end %>

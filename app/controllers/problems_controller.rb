@@ -103,10 +103,7 @@ class ProblemsController < ApplicationController
     @eircode = params[:eircode].to_s.strip.upcase
     @counties = COUNTIES_ORDERED
     @county_browse = params[:browse].to_s == "county" || (@eircode.blank? && params[:county].present?)
-    @categories = ProblemCategory.order(
-      Arel.sql("CASE name WHEN 'Electricity Outage/Fault' THEN 0 WHEN 'Water Supply Issues' THEN 1 ELSE 2 END"),
-      :id
-    )
+    @categories = ordered_categories
 
     @matched_county, @county_councils, @selected_council = resolve_location(@eircode, params[:county], params[:council_id])
     @needs_council_selection = @county_councils.size > 1 && @selected_council.nil?
@@ -129,8 +126,22 @@ class ProblemsController < ApplicationController
     end
   end
 
+  def guide
+    @eircode = params[:eircode].to_s.strip.upcase
+    @counties = COUNTIES_ORDERED
+    @selected_category = ProblemCategory.find_by(id: params[:category_id])
+    @categories = ordered_categories
+    @county_browse = params[:browse].to_s == "county" || (@eircode.blank? && params[:county].present?)
+
+    @matched_county, @county_councils, @selected_council = resolve_location(@eircode, params[:county], params[:council_id])
+    @needs_council_selection = @county_councils.size > 1 && @selected_council.nil?
+    @eircode_unmatched = @eircode.present? && @matched_county.nil?
+    @county_unmatched = @county_browse && params[:county].present? && @matched_county.nil?
+  end
+
   def show
     @category = ProblemCategory.find(params[:id])
+    @guided = params[:flow] == "guided"
     @eircode = params[:eircode].to_s.strip.upcase
     @county_browse = params[:browse].to_s == "county" || (@eircode.blank? && params[:county].present?)
     @local_filtered = false
@@ -141,7 +152,8 @@ class ProblemsController < ApplicationController
     @county_unmatched = @county_browse && params[:county].present? && @matched_county.nil?
 
     if @needs_council_selection
-      return redirect_to root_path(location_params)
+      target = @guided ? find_path(location_params.merge(category_id: @category.id)) : root_path(location_params)
+      return redirect_to target
     end
 
     base = Agency.joins(:problem_categories)
@@ -173,12 +185,20 @@ class ProblemsController < ApplicationController
 
   private
 
+  def ordered_categories
+    ProblemCategory.order(
+      Arel.sql("CASE name WHEN 'Electricity Outage/Fault' THEN 0 WHEN 'Water Supply Issues' THEN 1 ELSE 2 END"),
+      :id
+    ).to_a
+  end
+
   def location_params
     {
       eircode: @eircode.presence,
       county: @matched_county,
       council_id: @selected_council&.id,
-      browse: ("county" if @county_browse)
+      browse: ("county" if @county_browse),
+      flow: ("guided" if @guided)
     }.compact
   end
 

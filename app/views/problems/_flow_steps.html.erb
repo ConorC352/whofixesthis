@@ -1,0 +1,27 @@
+<% steps = [
+  { number: 1, short: "What", label: "What needs fixing?" },
+  { number: 2, short: "Where", label: "Where is it?" },
+  { number: 3, short: "Contacts", label: "Who to contact" }
+] %>
+<ol class="flex flex-wrap items-center gap-2 mb-8 text-sm" aria-label="Progress">
+  <% steps.each do |step| %>
+    <% complete = step[:number] < current_step %>
+    <% active = step[:number] == current_step %>
+    <li class="flex items-center gap-2">
+      <% if complete %>
+        <%= heroicon "check-circle", type: :solid, class: "w-7 h-7 text-irish shrink-0" %>
+      <% else %>
+        <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-irish text-sm font-bold leading-none text-white">
+          <%= step[:number] %>
+        </span>
+      <% end %>
+      <span class="font-semibold <%= active ? "text-gray-900" : complete ? "text-irish" : "text-gray-500" %>">
+        <span class="sm:hidden"><%= step[:short] %></span>
+        <span class="hidden sm:inline"><%= step[:label] %></span>
+      </span>
+      <% if step[:number] < steps.last[:number] %>
+        <span class="text-gray-300 mx-1" aria-hidden="true">→</span>
+      <% end %>
+    </li>
+  <% end %>
+</ol>
