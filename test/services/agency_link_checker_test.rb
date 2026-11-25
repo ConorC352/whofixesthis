@@ -59,6 +59,32 @@ class AgencyLinkCheckerTest < ActiveSupport::TestCase
     assert_equal "execution expired", result.detail
   end
 
+  test "default requester configures HTTPS correctly" do
+    http = Struct.new(:use_ssl, :open_timeout, :read_timeout) do
+      def request(request)
+        FakeResponse.new("200", {})
+      end
+    end.new
+    requested = []
+    original_new = Net::HTTP.method(:new)
+    Net::HTTP.define_singleton_method(:new) do |*args|
+      requested << args
+      http
+    end
+
+    begin
+      result = AgencyLinkChecker.new.call("https://example.com/contact")
+      assert_equal :ok, result.status
+    ensure
+      Net::HTTP.define_singleton_method(:new, original_new)
+    end
+
+    assert_equal [["example.com", 443]], requested
+    assert_equal true, http.use_ssl
+    assert_equal AgencyLinkChecker::TIMEOUT, http.open_timeout
+    assert_equal AgencyLinkChecker::TIMEOUT, http.read_timeout
+  end
+
   test "blank urls are skipped" do
     checker = AgencyLinkChecker.new(requester: ->(uri, method:) { flunk("should not request") })
 

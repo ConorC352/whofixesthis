@@ -57,7 +57,8 @@ class AgencyLinkChecker
   end
 
   def default_request(uri, method:)
-    http = Net::HTTP.new(uri.host, uri.port, use_ssl: uri.scheme == "https")
+    http = Net::HTTP.new(uri.host, uri.port)
+    http.use_ssl = uri.scheme == "https"
     http.open_timeout = TIMEOUT
     http.read_timeout = TIMEOUT
     request = method == :head ? Net::HTTP::Head.new(uri) : Net::HTTP::Get.new(uri)
