@@ -4,7 +4,14 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
   test "homepage loads successfully" do
     get root_path
     assert_response :success
-    assert_select "h1", text: /Who Fixes This/i
+    assert_select "h1", text: /What needs fixing/i
+  end
+
+  test "homepage offers a browse option" do
+    get root_path
+
+    assert_response :success
+    assert_select "a[href=?]", browse_path, text: /Browse by Eircode or county/
   end
 
   test "header shows the temporary logo tagline" do
@@ -28,15 +35,15 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", admin_login_path, count: 0
   end
 
-  test "homepage shows eircode input before categories" do
-    get root_path
+  test "browse page shows eircode input before categories" do
+    get browse_path
     assert_response :success
     assert_select "input[name=eircode]"
     assert_select "a", text: /Pothole/, count: 0
   end
 
   test "entering eircode reveals category list" do
-    get root_path, params: { eircode: "D01 X2Y3" }
+    get browse_path, params: { eircode: "D01 X2Y3" }
     assert_response :success
     assert_select "p", text: /Select a problem category/
     assert_select "a", text: /Pothole/
@@ -46,7 +53,7 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     national = Agency.create!(name: "National Roads Agency", description: "National roads", phone: "1800 000 000", national: true)
     national.problem_categories << problem_categories(:potholes)
 
-    get root_path, params: { eircode: "D01 X2Y3" }
+    get browse_path, params: { eircode: "D01 X2Y3" }
 
     assert_response :success
     assert_select "span", text: /2 agencies/
@@ -56,20 +63,20 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     ProblemCategory.create!(name: "Electricity Outage/Fault", description: "Power outages")
     ProblemCategory.create!(name: "Water Supply Issues", description: "Water supply issues")
 
-    get root_path, params: { eircode: "D01 X2Y3" }
+    get browse_path, params: { eircode: "D01 X2Y3" }
     assert_response :success
     headings = css_select("h3").map { |element| element.text.strip }
     assert_equal ["Electricity Outage/Fault", "Water Supply Issues"], headings.first(2)
   end
 
   test "valid eircode shows matched council confirmation" do
-    get root_path, params: { eircode: "D01 X2Y3" }
+    get browse_path, params: { eircode: "D01 X2Y3" }
     assert_response :success
     assert_select "p", text: /Dublin/
   end
 
   test "unknown eircode still shows categories with warning" do
-    get root_path, params: { eircode: "ZZZ 9999" }
+    get browse_path, params: { eircode: "ZZZ 9999" }
     assert_response :success
     assert_select "p", text: /Couldn't match/
     assert_select "a", text: /Pothole/
@@ -171,7 +178,7 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     city = Council.create!(name: "Galway City Council", county: "Galway", website: "https://www.galwaycity.ie")
     county = Council.create!(name: "Galway County Council", county: "Galway", website: "https://www.galway.ie")
 
-    get root_path, params: { eircode: "H91 X2Y3" }
+    get browse_path, params: { eircode: "H91 X2Y3" }
 
     assert_response :success
     assert_select "select[name=council_id][data-controller=council-selector][data-action='change->council-selector#submit']"
@@ -183,7 +190,7 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "counties with a single council do not show a council select" do
-    get root_path, params: { eircode: "D01 X2Y3" }
+    get browse_path, params: { eircode: "D01 X2Y3" }
 
     assert_response :success
     assert_select "select[name=council_id]", count: 0
@@ -212,14 +219,14 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
 
     get problem_path(problem_categories(:potholes)), params: { eircode: "H91 X2Y3", council_id: councils(:dublin_city).id }
 
-    assert_redirected_to root_path(eircode: "H91 X2Y3", county: "Galway")
+    assert_redirected_to browse_path(eircode: "H91 X2Y3", county: "Galway")
   end
 
   test "eircode matching multiple councils reveals categories once a council is chosen" do
     Council.create!(name: "Galway City Council", county: "Galway", website: "https://www.galwaycity.ie")
     county = Council.create!(name: "Galway County Council", county: "Galway", website: "https://www.galway.ie")
 
-    get root_path, params: { eircode: "H91 X2Y3", council_id: county.id }
+    get browse_path, params: { eircode: "H91 X2Y3", council_id: county.id }
 
     assert_response :success
     assert_select "p", text: /Select a problem category/
@@ -233,13 +240,13 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
 
     get problem_path(problem_categories(:potholes)), params: { eircode: "H91 X2Y3" }
 
-    assert_redirected_to root_path(eircode: "H91 X2Y3", county: "Galway")
+    assert_redirected_to browse_path(eircode: "H91 X2Y3", county: "Galway")
   end
 
   test "selected council is preserved in category and back links" do
     county = Council.create!(name: "Galway County Council", county: "Galway", website: "https://www.galway.ie")
 
-    get root_path, params: { eircode: "H91 X2Y3", council_id: county.id }
+    get browse_path, params: { eircode: "H91 X2Y3", council_id: county.id }
     assert_response :success
     assert_select "a[href*='council_id=#{county.id}']"
 
@@ -258,13 +265,13 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "county browse link is available without an eircode" do
-    get root_path
+    get browse_path
     assert_response :success
     assert_select "a[href*='browse=county']", text: /No Eircode\? Browse by county/
   end
 
   test "choosing a county reveals categories without an eircode" do
-    get root_path, params: { browse: "county", county: "Dublin" }
+    get browse_path, params: { browse: "county", county: "Dublin" }
     assert_response :success
     assert_select "input[name=eircode]", count: 0
     assert_select "p", text: /Select a problem category/
@@ -276,7 +283,7 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     city = Council.create!(name: "Galway City Council", county: "Galway", website: "https://www.galwaycity.ie")
     county = Council.create!(name: "Galway County Council", county: "Galway", website: "https://www.galway.ie")
 
-    get root_path, params: { browse: "county", county: "Galway" }
+    get browse_path, params: { browse: "county", county: "Galway" }
 
     assert_response :success
     assert_select "select[name=council_id][data-controller=council-selector][data-action='change->council-selector#submit']"
@@ -292,7 +299,7 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     city = Council.create!(name: "Galway City Council", county: "Galway", website: "https://www.galwaycity.ie")
     county = Council.create!(name: "Galway County Council", county: "Galway", website: "https://www.galway.ie")
 
-    get root_path, params: { browse: "county", county: "Galway", council_id: county.id }
+    get browse_path, params: { browse: "county", county: "Galway", council_id: county.id }
 
     assert_response :success
     assert_select "p", text: /Select a problem category/
@@ -306,11 +313,11 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
 
     get problem_path(problem_categories(:potholes)), params: { browse: "county", county: "Galway" }
 
-    assert_redirected_to root_path(browse: "county", county: "Galway")
+    assert_redirected_to browse_path(browse: "county", county: "Galway")
   end
 
   test "unknown county shows a warning and no categories" do
-    get root_path, params: { browse: "county", county: "Atlantis" }
+    get browse_path, params: { browse: "county", county: "Atlantis" }
     assert_response :success
     assert_select "p", text: /Couldn't match.*Atlantis/
     assert_select "a", text: /Pothole/, count: 0
@@ -337,7 +344,7 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     city = Council.create!(name: "Galway City Council", county: "Galway", website: "https://www.galwaycity.ie")
     county = Council.create!(name: "Galway County Council", county: "Galway", website: "https://www.galway.ie")
 
-    get root_path, params: { browse: "county", county: "Galway", council_id: county.id }
+    get browse_path, params: { browse: "county", county: "Galway", council_id: county.id }
     assert_response :success
     assert_select "a[href*='browse=county']"
     assert_select "a[href*='county=Galway']"
@@ -354,7 +361,7 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     Council.create!(name: "Galway City Council", county: "Galway", website: "https://www.galwaycity.ie")
     Council.create!(name: "Galway County Council", county: "Galway", website: "https://www.galway.ie")
 
-    get root_path, params: { eircode: "H91 X2Y3" }
+    get browse_path, params: { eircode: "H91 X2Y3" }
 
     assert_response :success
     assert_select "label", text: /Choose your council for exact results/
@@ -425,28 +432,35 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     assert_select "meta[name='twitter:image'][content*=?]", "social-preview.png"
   end
 
-  test "header links to the guided flow" do
+  test "header links to browse" do
     get root_path
 
     assert_response :success
-    assert_select "a[href=?]", find_path, text: "Find help"
+    assert_select "a[href=?]", browse_path, text: "Browse by location"
   end
 
-  test "homepage hero links to the guided flow" do
-    get root_path
+  test "browse page links back to the guided flow" do
+    get browse_path
 
     assert_response :success
-    assert_select "a[href=?]", find_path, text: /Find who fixes it/
-    assert_select "a[href=?]", root_path(browse: "county"), text: "Browse by county", count: 0
+    assert_select "a[href=?]", root_path, text: /Use guided finder instead/
+  end
+
+  test "find path redirects to homepage" do
+    category = problem_categories(:potholes)
+
+    get find_path(category_id: category.id)
+
+    assert_redirected_to root_path(category_id: category.id)
   end
 
   test "guided flow starts with the what step" do
-    get find_path
+    get root_path
 
     assert_response :success
-    assert_select "title", text: /Find the right council or agency \| WhoFixesThis\.ie/
-    assert_select "h1", text: /Find the right contact/
-    assert_select "h2", text: /What needs fixing/
+    assert_select "title", text: /WhoFixesThis\.ie — Find who fixes local issues in Ireland/
+    assert_select "h1", text: /What needs fixing/
+    assert_select "ol.justify-center[aria-label=?]", "Progress"
     assert_select "a", text: /Pothole/
     assert_select "a", text: /Drainage/
     assert_select "details", count: 0
@@ -456,14 +470,14 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
   test "guided flow asks for location after a category is chosen" do
     category = problem_categories(:potholes)
 
-    get find_path, params: { category_id: category.id }
+    get root_path, params: { category_id: category.id }
 
     assert_response :success
-    assert_select "h2", text: /Where is it/
+    assert_select "h1", text: /Where is it/
     assert_select "input[name=eircode]"
     assert_select "form[action=?]", problem_path(category)
     assert_select "input[name=flow][value=guided]"
-    assert_select "a[href=?]", find_path, text: /Back to issue types/
+    assert_select "a[href=?]", root_path, text: /Back to issue types/
   end
 
   test "guided results page links back to the guided location step" do
@@ -474,7 +488,7 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "a[href*='category_id=#{category.id}']", text: /Back to location/
     assert_select "a[href*='flow=guided']"
-    assert_select "ol[aria-label=?]", "Progress"
+    assert_select "ol.justify-center[aria-label=?]", "Progress"
     assert_select "svg.text-irish", minimum: 1
   end
 
@@ -486,7 +500,7 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     get problem_path(category), params: { eircode: "H91 X2Y3", flow: "guided" }
 
     assert_response :redirect
-    assert_match %r{/find\?}, response.location
+    assert_match %r{/\?}, response.location
     assert_match(/category_id=#{category.id}/, response.location)
     assert_match(/flow=guided/, response.location)
   end

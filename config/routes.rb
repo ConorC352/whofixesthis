@@ -1,10 +1,11 @@
 Rails.application.routes.draw do
-  root "problems#index"
+  root "problems#guide"
 
+  get "/browse", to: "problems#index", as: :browse
   get "/stats", to: "stats#index", as: :stats
   get "/stats/counties.geojson", to: "stats#counties_geojson", as: :counties_geojson
   get "/about", to: "pages#about", as: :about
-  get "/find", to: "problems#guide", as: :find
+  get "/find", to: redirect { |_params, request| request.query_string.present? ? "/?#{request.query_string}" : "/" }, as: :find
 
   namespace :admin do
     root "dashboard#index"

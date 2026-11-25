@@ -1,25 +1,14 @@
-<% content_for :page_title, "Find the right council or agency | WhoFixesThis.ie" %>
-<% content_for :meta_description, "Answer a few quick questions to find the right Irish council or agency contact for your local issue." %>
-
 <div class="max-w-3xl mx-auto">
   <%= render "flow_steps", current_step: @selected_category ? 2 : 1 %>
 
-  <div class="text-center mb-8">
-    <h1 class="text-4xl font-bold text-irish mb-3">Find the right contact</h1>
-    <p class="text-lg text-gray-500">Two quick steps. We’ll show you who to contact and how to report it.</p>
-  </div>
-
   <% if @selected_category.nil? %>
     <section class="bg-white rounded-2xl shadow-md p-6 sm:p-8">
-      <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
-        <h2 class="text-2xl font-bold text-irish-dark">1. What needs fixing?</h2>
-        <span class="text-sm font-semibold text-gray-400">Step 1 of 2</span>
-      </div>
-      <p class="text-gray-500 mb-6">Choose the closest match. You can change it later.</p>
+      <h1 class="text-3xl font-bold text-irish-dark mb-2">What needs fixing?</h1>
+      <p class="text-gray-500 mb-6">Choose the closest match. We’ll ask where it is next.</p>
 
       <div class="grid sm:grid-cols-2 gap-3">
         <% @categories.each do |category| %>
-          <%= link_to find_path({ category_id: category.id }.merge(location_params)),
+          <%= link_to root_path({ category_id: category.id }.merge(location_params)),
                       class: "group flex items-center justify-between gap-4 border-2 border-irish rounded-xl px-5 py-4 hover:bg-irish-lighter hover:shadow-md transition-all" do %>
             <span>
               <span class="block font-bold text-irish-darker"><%= category.name %></span>
@@ -34,23 +23,23 @@
         Immediate danger? <a href="tel:112" class="font-bold text-red-700 underline">Call 999/112</a>.
         This tool is for non-emergency local issues.
       </p>
+      <p class="text-sm text-gray-500 mt-3">
+        Already know the location? <%= link_to "Browse by Eircode or county", browse_path, class: "text-irish font-semibold underline" %>.
+      </p>
     </section>
   <% else %>
     <section class="bg-white rounded-2xl shadow-md p-6 sm:p-8">
       <div class="mb-5">
-        <%= link_to find_path(location_params), class: "inline-flex items-center gap-2 text-irish hover:text-irish-dark font-semibold" do %>
+        <%= link_to root_path(location_params), class: "inline-flex items-center gap-2 text-irish hover:text-irish-dark font-semibold" do %>
           <%= heroicon "arrow-left", type: :outline, class: "w-4 h-4" %>
           Back to issue types
         <% end %>
       </div>
 
-      <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
-        <h2 class="text-2xl font-bold text-irish-dark">2. Where is it?</h2>
-        <span class="text-sm font-semibold text-gray-400">Step 2 of 2</span>
-      </div>
+      <h1 class="text-3xl font-bold text-irish-dark mb-2">Where is it?</h1>
       <p class="text-gray-500 mb-2">
         <strong class="text-gray-800"><%= @selected_category.name %></strong>.
-        <%= link_to "Change", find_path(location_params), class: "font-semibold underline" %>
+        <%= link_to "Change", root_path(location_params), class: "font-semibold underline" %>
       </p>
 
       <%= form_with url: problem_path(@selected_category), method: :get, local: true do |f| %>
@@ -82,7 +71,7 @@
             <noscript>
               <%= f.submit "Show contacts →", class: "bg-irish hover:bg-irish-dark text-white px-6 py-3 rounded-xl font-bold cursor-pointer" %>
             </noscript>
-            <%= link_to "Use Eircode instead", find_path({ eircode: @eircode, category_id: @selected_category.id }.compact), class: "text-irish hover:underline text-sm font-semibold" %>
+            <%= link_to "Use Eircode instead", root_path({ eircode: @eircode, category_id: @selected_category.id }.compact), class: "text-irish hover:underline text-sm font-semibold" %>
           </div>
         <% else %>
           <label class="block text-lg font-semibold text-gray-700 mb-2">Enter your Eircode</label>
@@ -100,7 +89,7 @@
 
           <div class="mt-4">
             <%= link_to "No Eircode? Browse by county",
-                  find_path({ browse: "county", county: @matched_county, council_id: @selected_council&.id, category_id: @selected_category.id }.compact),
+                  root_path({ browse: "county", county: @matched_county, council_id: @selected_council&.id, category_id: @selected_category.id }.compact),
                   class: "text-irish hover:underline text-sm font-semibold" %>
           </div>
 

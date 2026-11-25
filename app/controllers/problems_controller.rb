@@ -152,7 +152,7 @@ class ProblemsController < ApplicationController
     @county_unmatched = @county_browse && params[:county].present? && @matched_county.nil?
 
     if @needs_council_selection
-      target = @guided ? find_path(location_params.merge(category_id: @category.id)) : root_path(location_params)
+      target = @guided ? root_path(location_params.merge(category_id: @category.id)) : browse_path(location_params)
       return redirect_to target
     end
 

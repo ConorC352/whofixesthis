@@ -1,15 +1,16 @@
+<% content_for :page_title, "Browse by Eircode or county | WhoFixesThis.ie" %>
+<% content_for :meta_description, "Browse Irish local issues by Eircode or county to find the right council or agency contact." %>
+
 <div class="max-w-2xl mx-auto">
-  <div class="text-center mb-10">
-    <h1 class="text-5xl font-bold text-irish mb-3">Who Fixes This?</h1>
-    <p class="text-xl text-gray-500">Report local issues to the right council department or national agency - ready-made emails, phone, website and social links.</p>
-    <div class="mt-6 flex items-center justify-center">
-      <%= link_to "Find who fixes it →", find_path, class: "inline-flex items-center justify-center bg-irish hover:bg-irish-dark text-white hover:!text-white px-8 py-3.5 rounded-xl text-lg font-bold shadow-sm transition-colors" %>
-    </div>
+  <div class="text-center mb-8">
+    <h1 class="text-3xl font-bold text-irish mb-2">Browse by Eircode or county</h1>
+    <p class="text-gray-500">Already know where the issue is? Go straight to the categories.</p>
+    <%= link_to "Use guided finder instead →", root_path, class: "inline-block mt-3 text-irish hover:underline font-semibold text-sm" %>
   </div>
 
   <%# Step 1: Eircode input %>
   <div class="bg-white rounded-2xl shadow-md p-8 mb-6">
-    <%= form_with url: root_path, method: :get, local: true do |f| %>
+    <%= form_with url: browse_path, method: :get, local: true do |f| %>
       <% if @county_browse %>
         <%= f.hidden_field :browse, value: "county" %>
         <label class="block text-lg font-semibold text-gray-700 mb-2">
@@ -38,7 +39,7 @@
           <noscript>
             <%= f.submit "Show categories", class: "bg-irish hover:bg-irish-dark text-white px-8 py-3 rounded-xl font-bold text-lg cursor-pointer transition-colors" %>
           </noscript>
-          <%= link_to "Use Eircode instead", root_path(eircode: @eircode), class: "text-irish hover:underline text-sm font-semibold" %>
+          <%= link_to "Use Eircode instead", browse_path(eircode: @eircode), class: "text-irish hover:underline text-sm font-semibold" %>
         </div>
       <% else %>
         <label class="block text-lg font-semibold text-gray-700 mb-2">
@@ -55,7 +56,7 @@
           <%= f.submit "Go →", class: "shrink-0 bg-irish hover:bg-irish-dark text-white px-4 py-2.5 sm:px-8 sm:py-3 rounded-xl font-bold text-base sm:text-lg cursor-pointer transition-colors" %>
         </div>
         <div class="mt-3 text-sm">
-          <%= link_to "No Eircode? Browse by county", root_path(browse: "county", county: @matched_county, council_id: @selected_council&.id), class: "text-irish hover:underline font-semibold" %>
+          <%= link_to "No Eircode? Browse by county", browse_path(browse: "county", county: @matched_county, council_id: @selected_council&.id), class: "text-irish hover:underline font-semibold" %>
         </div>
         <% if @county_councils.size > 1 %>
           <div class="mt-4">

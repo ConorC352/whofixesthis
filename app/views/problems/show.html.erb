@@ -4,7 +4,7 @@
 <div class="max-w-2xl mx-auto">
   <%= render "flow_steps", current_step: 3 if @guided %>
 
-  <% back_path = @guided ? find_path(location_params.merge(category_id: @category.id)) : root_path(location_params) %>
+  <% back_path = @guided ? root_path(location_params.merge(category_id: @category.id)) : browse_path(location_params) %>
 
   <%# Back link %>
   <div class="mb-6">
