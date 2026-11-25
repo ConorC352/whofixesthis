@@ -17,7 +17,9 @@ class Agency < ApplicationRecord
   scope :needs_verification, -> {
     where(last_verified_at: nil).or(where("last_verified_at < ?", VERIFICATION_STALE_AFTER.ago))
   }
-  scope :links_needing_attention, -> { where(link_status: LINK_STATUSES_NEEDING_ATTENTION) }
+  scope :links_needing_attention, -> {
+    where(link_status: LINK_STATUSES_NEEDING_ATTENTION).where(link_ignored_at: nil)
+  }
 
   def verification_state
     return :unknown if last_verified_at.blank?
@@ -29,10 +31,15 @@ class Agency < ApplicationRecord
   end
 
   def link_issue?
-    LINK_STATUSES_NEEDING_ATTENTION.include?(link_status)
+    LINK_STATUSES_NEEDING_ATTENTION.include?(link_status) && !link_ignored?
+  end
+
+  def link_ignored?
+    link_ignored_at.present?
   end
 
   def link_label
+    return "Link warning ignored" if link_ignored?
     return "Link check: #{link_status.humanize}" if link_status.present?
 
     "Link check not run"

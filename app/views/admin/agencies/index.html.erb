@@ -36,6 +36,9 @@
                 <% if agency.link_error.present? %>
                   <p class="text-xs text-gray-500"><%= agency.link_error %></p>
                 <% end %>
+                <% if agency.link_status.present? %>
+                  <%= button_to agency.link_ignored? ? "Unignore" : "Ignore warning", toggle_link_ignore_admin_agency_path(agency), form_class: "inline-block mt-2", class: "bg-transparent border-0 cursor-pointer text-xs #{agency.link_ignored? ? "text-green-700" : "text-red-700"} hover:underline p-0" %>
+                <% end %>
               </td>
               <td class="px-6 py-4 text-sm">
                 <span class="<%= agency.needs_verification? ? "text-amber-700 font-semibold" : "text-gray-600" %>"><%= agency.verification_label %></span>

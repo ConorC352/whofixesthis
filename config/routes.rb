@@ -9,7 +9,9 @@ Rails.application.routes.draw do
     root "dashboard#index"
 
     resources :categories
-    resources :agencies
+    resources :agencies do
+      post "toggle_link_ignore", on: :member
+    end
     resources :councils
     resources :contact_channels
     resources :contact_reports, only: [:index, :show, :update]

@@ -48,6 +48,18 @@ module Admin
       redirect_to admin_agencies_path, notice: "Agency deleted successfully"
     end
 
+    def toggle_link_ignore
+      @agency = Agency.find(params[:id])
+      if @agency.link_ignored?
+        @agency.update!(link_ignored_at: nil)
+        notice = "Link warning is active again"
+      else
+        @agency.update!(link_ignored_at: Time.current)
+        notice = "Link warning ignored"
+      end
+      redirect_back fallback_location: admin_agencies_path, notice: notice
+    end
+
     private
 
     def agency_params

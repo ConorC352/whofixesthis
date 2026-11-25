@@ -77,4 +77,18 @@ class AgencyTest < ActiveSupport::TestCase
     assert agency.needs_verification?
     assert_match(/not recorded/, agency.verification_label)
   end
+
+  test "ignored link warnings are excluded from attention scope" do
+    agency = agencies(:dublin_roads)
+    agency.update_columns(link_status: "broken", link_error: "HTTP 403")
+
+    assert_includes Agency.links_needing_attention, agency
+
+    agency.update!(link_ignored_at: Time.current)
+
+    assert_not_includes Agency.links_needing_attention, agency
+    assert agency.link_ignored?
+    assert_not agency.link_issue?
+    assert_equal "Link warning ignored", agency.link_label
+  end
 end

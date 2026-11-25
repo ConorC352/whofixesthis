@@ -4,7 +4,7 @@ class AgencyLinkCheckRunnerTest < ActiveSupport::TestCase
   test "checks present agency urls and stores issues" do
     dublin = agencies(:dublin_roads)
     cork = agencies(:cork_roads)
-    dublin.update!(website: "https://good.example", source_url: "https://broken.example")
+    dublin.update!(website: "https://good.example", source_url: "https://broken.example", link_ignored_at: 1.day.ago)
     cork.update!(website: nil, source_url: nil)
     requested = []
 
@@ -26,6 +26,7 @@ class AgencyLinkCheckRunnerTest < ActiveSupport::TestCase
     assert_equal "broken", dublin.link_status
     assert_equal "source_url: HTTP 404", dublin.link_error
     assert_not_nil dublin.link_checked_at
+    assert_not_nil dublin.link_ignored_at
 
     assert_nil cork.reload.link_status
   end

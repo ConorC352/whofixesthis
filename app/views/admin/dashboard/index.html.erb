@@ -67,9 +67,12 @@
               <%= link_to agency.name, edit_admin_agency_path(agency), class: "font-semibold text-green-700 hover:underline" %>
               <p class="text-sm text-gray-500"><%= agency.link_label %><% if agency.link_error.present? %> — <%= agency.link_error %><% end %></p>
             </div>
-            <% if agency.source_url.present? %>
-              <%= link_to "Source", agency.source_url, target: "_blank", rel: "noopener", class: "text-blue-600 hover:underline shrink-0" %>
-            <% end %>
+            <div class="flex items-center gap-3 shrink-0">
+              <% if agency.source_url.present? %>
+                <%= link_to "Source", agency.source_url, target: "_blank", rel: "noopener", class: "text-blue-600 hover:underline" %>
+              <% end %>
+              <%= button_to "Ignore warning", toggle_link_ignore_admin_agency_path(agency), class: "bg-transparent border-0 cursor-pointer text-red-700 hover:underline p-0" %>
+            </div>
           </li>
         <% end %>
       </ul>

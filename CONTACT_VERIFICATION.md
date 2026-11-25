@@ -37,8 +37,11 @@ Relevant code:
 - `app/views/admin/dashboard/index.html.erb` — “Links needing attention” panel
 - `app/controllers/admin/agencies_controller.rb` — `?link_issue=1` filter
 - `app/views/admin/agencies/index.html.erb` — “Only link issues” filter and Links column
+- `app/controllers/admin/agencies_controller.rb` — `toggle_link_ignore` action
 
 `ok` means the checked URLs responded successfully. A blank `link_status` means no check has run or there were no URLs to check.
+
+If a warning is a false positive — for example, a council site blocks automated requests with HTTP 403 — click **Ignore warning** in admin. That sets `link_ignored_at`. Future checks still update `link_status` and `link_error`, but ignored agencies are excluded from the dashboard and `?link_issue=1`. Use **Unignore** to make the warning active again.
 
 ## What gets checked
 
@@ -87,6 +90,7 @@ The rake task is defined in `lib/tasks/link_checks.rake` and calls `AgencyLinkCh
 6. Set “Last verified” to today.
 7. Save.
 8. Re-run `bin/rails links:check` after changing a URL.
+9. If the failure is a confirmed false positive, click **Ignore warning** rather than leaving it in the active list.
 
 Do not mark an agency verified just because the automated link check passed. The link check only confirms the URL responds; it does not confirm that the details are correct.
 
