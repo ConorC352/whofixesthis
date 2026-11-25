@@ -27,7 +27,7 @@
                 <span class="text-gray-500 text-sm"><%= number_with_delimiter(count) %> lookups</span>
               </div>
               <div class="bg-gray-100 rounded-full h-3">
-                <div class="bg-irish rounded-full h-3" style="width: <%= (count / max * 100).round %>%"></div>
+                <div class="bg-irish rounded-full h-3 stat-bar" style="width: <%= (count / max * 100).round %>%; animation-delay: <%= i * 90 %>ms;"></div>
               </div>
             </div>
           </div>
@@ -79,7 +79,7 @@
           <p id="county-total" class="text-sm text-gray-500 mb-4"></p>
           <ol id="county-issues" class="space-y-3"></ol>
           <div class="mt-6">
-            <%= link_to "Report an issue here", root_path, class: "inline-block bg-irish hover:bg-irish-dark text-white px-4 py-2 rounded-lg text-sm font-semibold" %>
+            <%= link_to "Report an issue here", root_path, id: "county-report-link", class: "inline-block bg-irish hover:bg-irish-dark text-white px-4 py-2 rounded-lg text-sm font-semibold" %>
           </div>
         </div>
       </div>
@@ -98,6 +98,7 @@
   var countyStats     = <%= raw @county_map_json %>;
   var COLORS = ['#169b62','#0d5c3a','#2196F3','#FF9800','#9C27B0','#795548','#E91E63','#00BCD4'];
   var currentWeeks = 8;
+  var reportBasePath = <%= raw root_path.to_json %>;
   var trendChart;
   var maxTotal = Math.max.apply(null, Object.values(countyStats).map(function(d){return d.total;}).concat([1]));
   var selectedCounty = null, selectedLayer = null;
@@ -153,6 +154,11 @@
       li.innerHTML='<span class="text-irish font-bold text-lg w-6 shrink-0">#'+(i+1)+'</span><div class="flex-1"><p class="font-semibold text-gray-800 text-sm">'+item.name+'</p><p class="text-gray-400 text-xs">'+item.count.toLocaleString()+' lookups</p></div>';
       list.appendChild(li);
     }); }
+    var reportLink = document.getElementById('county-report-link');
+    if (reportLink) {
+      var separator = reportBasePath.indexOf('?') === -1 ? '?' : '&';
+      reportLink.href = reportBasePath + separator + 'browse=county&county=' + encodeURIComponent(name);
+    }
   }
 
   function resetPanel() {
