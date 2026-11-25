@@ -59,7 +59,7 @@
           <p id="county-total" class="text-sm text-gray-500 mb-4"></p>
           <ol id="county-issues" class="space-y-3"></ol>
           <div class="mt-6">
-            <%= link_to "Report an issue here", root_path, id: "county-report-link", class: "inline-block bg-irish hover:text-white text-white px-4 py-2 rounded-lg text-sm font-semibold" %>
+            <%= link_to "Report an issue here", browse_path, id: "county-report-link", class: "inline-block bg-irish hover:text-white text-white px-4 py-2 rounded-lg text-sm font-semibold" %>
           </div>
         </div>
       </div>
@@ -101,7 +101,7 @@
   var countyStats     = <%= raw @county_map_json %>;
   var COLORS = ['#169b62','#0d5c3a','#2196F3','#FF9800','#9C27B0','#795548','#E91E63','#00BCD4'];
   var currentWeeks = 8;
-  var reportBasePath = <%= raw root_path.to_json %>;
+  var reportBasePath = <%= raw browse_path.to_json %>;
   var trendChart;
   var maxTotal = Math.max.apply(null, Object.values(countyStats).map(function(d){return d.total;}).concat([1]));
   var selectedCounty = null, selectedLayer = null;

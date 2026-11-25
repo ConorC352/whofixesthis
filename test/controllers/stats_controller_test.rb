@@ -52,6 +52,15 @@ class StatsControllerTest < ActionDispatch::IntegrationTest
     assert_match(/"Cork":\{"total":1,/, response.body)
   end
 
+  test "county report link starts from the browse page" do
+    get stats_path
+
+    assert_response :success
+    assert_select "a#county-report-link[href=?]", browse_path
+    assert_match(/var reportBasePath = #{Regexp.escape(browse_path.to_json)};/, response.body)
+    assert_match(/browse=county&county=/, response.body)
+  end
+
   test "stats page aggregates county totals and weekly trends from one dataset" do
     potholes = problem_categories(:potholes)
     drainage = problem_categories(:drainage)
