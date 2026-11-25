@@ -27,6 +27,16 @@ class Admin::SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_path
   end
 
+  test "logout control is a delete button that works without Turbo" do
+    post admin_login_path, params: { password: "admin123" }
+    get root_path
+
+    assert_select "form[action=?]", admin_logout_path do
+      assert_select "input[name=_method][value=delete]"
+      assert_select "button", text: "Logout"
+    end
+  end
+
   test "dashboard requires login" do
     get admin_root_path
     assert_redirected_to admin_login_path

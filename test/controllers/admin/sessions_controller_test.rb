@@ -17,7 +17,10 @@ class Admin::SessionsControllerTest < ActionDispatch::IntegrationTest
     get root_path
     assert_response :success
     assert_select "a[href=?]", admin_root_path, text: "Admin"
-    assert_select "a[href=?]", admin_logout_path, text: "Logout"
+    assert_select "form[action=?]", admin_logout_path do
+      assert_select "input[name=_method][value=delete]"
+      assert_select "button", text: "Logout"
+    end
   end
 
   test "invalid password does not log in" do

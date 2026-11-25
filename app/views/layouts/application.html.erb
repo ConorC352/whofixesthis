@@ -36,7 +36,7 @@
             <% end %>
             <% if current_admin %>
               <%= link_to "Admin", admin_root_path, class: "text-white hover:bg-irish-dark hover:text-irish-light px-3 py-2 rounded" %>
-              <%= link_to "Logout", admin_logout_path, data: { turbo_method: :delete }, class: "text-white hover:bg-irish-dark hover:text-irish-light px-3 py-2 rounded" %>
+              <%= button_to "Logout", admin_logout_path, method: :delete, form_class: "inline-block", class: "text-white bg-transparent border-0 cursor-pointer hover:bg-irish-dark hover:text-irish-light px-3 py-2 rounded" %>
             <% end %>
           </div>
         </div>
