@@ -15,6 +15,7 @@ class Admin::CategoriesControllerTest < ActionDispatch::IntegrationTest
     get new_admin_category_path
     assert_response :success
     assert_select "form"
+    assert_select "textarea[name=?]", "problem_category[email_template]"
   end
 
   test "create with valid params adds category" do
@@ -36,6 +37,7 @@ class Admin::CategoriesControllerTest < ActionDispatch::IntegrationTest
     get edit_admin_category_path(category)
     assert_response :success
     assert_select "input[value=?]", category.name
+    assert_select "textarea[name=?]", "problem_category[email_template]"
   end
 
   test "update with valid params saves changes" do
@@ -43,6 +45,25 @@ class Admin::CategoriesControllerTest < ActionDispatch::IntegrationTest
     patch admin_category_path(category), params: { problem_category: { name: "Updated Name", description: category.description } }
     assert_redirected_to admin_categories_path
     assert_equal "Updated Name", category.reload.name
+  end
+
+  test "update saves email template and emergency details" do
+    category = problem_categories(:potholes)
+    template = "Subject: Road defect at [EIRCODE]\n\nDear [AGENCY],\n\nPlease investigate [YOUR ADDRESS]."
+
+    patch admin_category_path(category), params: { problem_category: {
+      name: category.name,
+      description: category.description,
+      email_template: template,
+      emergency_phone: "999",
+      emergency_guidance: "Call 999 if there is immediate danger."
+    } }
+
+    assert_redirected_to admin_categories_path
+    category.reload
+    assert_equal template, category.email_template
+    assert_equal "999", category.emergency_phone
+    assert_equal "Call 999 if there is immediate danger.", category.emergency_guidance
   end
 
   test "destroy removes category" do

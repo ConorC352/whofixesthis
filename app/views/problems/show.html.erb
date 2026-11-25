@@ -167,9 +167,10 @@
   <% end %>
 
   <%# Email drafts %>
-  <% if @agencies.any? && @category.email_template.present? %>
+  <% email_agencies = @agencies.select { |agency| agency.email.present? } %>
+  <% if email_agencies.any? && @category.email_template.present? %>
     <% council_name = @selected_council&.name || @matched_county %>
-    <% drafts = @agencies.map { |agency| email_draft_text(@category.email_template, agency: agency, eircode: @eircode, council_name: council_name) } %>
+    <% drafts = email_agencies.map { |agency| email_draft_text(@category.email_template, agency: agency, eircode: @eircode, council_name: council_name) } %>
     <div class="bg-white rounded-2xl shadow-md p-6 mt-6 border-t-4 border-irish" data-controller="email-draft">
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center gap-2">
@@ -178,13 +179,13 @@
         </div>
         <button id="copy-btn"
                 onclick="copyTemplate(this)"
-                class="flex items-center gap-2 bg-irish hover:bg-irish-dark text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors">
+                class="flex items-center gap-2 bg-white border border-irish text-irish hover:bg-irish-lighter px-4 py-2 rounded-lg text-sm font-semibold transition-colors">
           <%= heroicon "clipboard-document", variant: :outline, options: { class: "w-4 h-4" } %>
           Copy to Clipboard
         </button>
       </div>
       <p class="text-gray-500 text-sm mb-4">
-        Choose an agency, edit the draft, then copy or open it in your email app.
+        Choose an agency, edit the draft, then open it in your email app or copy it. Only agencies with an email are listed here; other contacts are above.
         <% if @eircode.blank? && council_name.present? %>
           Council details are filled in where the template asks for an Eircode.
         <% elsif @eircode.blank? %>
@@ -192,7 +193,7 @@
         <% end %>
       </p>
       <div class="flex flex-wrap gap-2 mb-4">
-        <% @agencies.each_with_index do |agency, index| %>
+        <% email_agencies.each_with_index do |agency, index| %>
           <button type="button"
                   data-email-draft-target="button"
                   data-action="click->email-draft#select"
@@ -203,15 +204,11 @@
           </button>
         <% end %>
       </div>
-      <% @agencies.each_with_index do |agency, index| %>
+      <% email_agencies.each_with_index do |agency, index| %>
         <% draft = drafts[index] %>
         <div data-email-draft-target="recipient" data-index="<%= index %>" class="text-sm mb-3 <%= "hidden" unless index.zero? %>">
-          <% if agency.email.present? %>
-            Send to: <a href="mailto:<%= agency.email %>" class="text-irish hover:underline font-medium"><%= agency.email %></a>
-            <a href="<%= prefilled_email_link(agency, draft) %>" class="text-irish hover:underline font-semibold ml-3">Open email app ↗</a>
-          <% else %>
-            No email listed for <%= agency.name %> - use the phone or website above.
-          <% end %>
+          Send to: <a href="mailto:<%= agency.email %>" class="text-irish hover:underline font-medium"><%= agency.email %></a>
+          <a href="<%= prefilled_email_link(agency, draft) %>" class="inline-flex items-center bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-semibold ml-3">Open email app ↗</a>
         </div>
         <textarea data-email-draft-target="draft"
                   data-index="<%= index %>"
@@ -227,12 +224,12 @@
         navigator.clipboard.writeText(text).then(function() {
           var btn = document.getElementById('copy-btn');
           btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M19.916 4.626a.75.75 0 01.208 1.04l-9 13.5a.75.75 0 01-1.154.114l-6-6a.75.75 0 011.06-1.06l5.353 5.353 8.493-12.739a.75.75 0 011.04-.208z" clip-rule="evenodd"/></svg> Copied!';
-          btn.classList.remove('bg-irish','hover:bg-irish-dark');
-          btn.classList.add('bg-green-600');
+          btn.classList.remove('bg-white','border-irish','text-irish','hover:bg-irish-lighter');
+          btn.classList.add('bg-green-600','text-white','border-green-600');
           setTimeout(function() {
             btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.197c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" /></svg> Copy to Clipboard';
-            btn.classList.remove('bg-green-600');
-            btn.classList.add('bg-irish','hover:bg-irish-dark');
+            btn.classList.remove('bg-green-600','text-white','border-green-600');
+            btn.classList.add('bg-white','border-irish','text-irish','hover:bg-irish-lighter');
           }, 2000);
         });
       }
