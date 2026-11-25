@@ -1,5 +1,6 @@
 class Agency < ApplicationRecord
   VERIFICATION_STALE_AFTER = 6.months
+  LINK_STATUSES_NEEDING_ATTENTION = %w[broken redirected error].freeze
 
   has_many :agency_category_mappings
   has_many :problem_categories, through: :agency_category_mappings
@@ -16,6 +17,7 @@ class Agency < ApplicationRecord
   scope :needs_verification, -> {
     where(last_verified_at: nil).or(where("last_verified_at < ?", VERIFICATION_STALE_AFTER.ago))
   }
+  scope :links_needing_attention, -> { where(link_status: LINK_STATUSES_NEEDING_ATTENTION) }
 
   def verification_state
     return :unknown if last_verified_at.blank?
@@ -24,6 +26,16 @@ class Agency < ApplicationRecord
 
   def needs_verification?
     verification_state != :fresh
+  end
+
+  def link_issue?
+    LINK_STATUSES_NEEDING_ATTENTION.include?(link_status)
+  end
+
+  def link_label
+    return "Link check: #{link_status.humanize}" if link_status.present?
+
+    "Link check not run"
   end
 
   def verification_label

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_11_20_065724) do
+ActiveRecord::Schema[8.0].define(version: 2026_11_25_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -28,8 +28,12 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_20_065724) do
     t.string "source_url"
     t.datetime "last_verified_at"
     t.string "bluesky_url"
+    t.string "link_status"
+    t.text "link_error"
+    t.datetime "link_checked_at"
     t.index ["council_id"], name: "index_agencies_on_council_id"
     t.index ["last_verified_at"], name: "index_agencies_on_last_verified_at"
+    t.index ["link_status"], name: "index_agencies_on_link_status"
     t.index ["name"], name: "index_agencies_on_name", unique: true
     t.index ["national"], name: "index_agencies_on_national"
   end
