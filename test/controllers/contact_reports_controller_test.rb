@@ -19,7 +19,7 @@ class ContactReportsControllerTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_response :success
-    assert_select "a", text: /Report bad contact \/ suggest agency/
+    assert_select "a[rel='nofollow']", text: /Report bad contact \/ suggest agency/
   end
 
   test "new renders a compact report form" do
@@ -27,6 +27,7 @@ class ContactReportsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", text: /Report a contact issue/
+    assert_select "meta[name='robots'][content='noindex, nofollow']"
     assert_select "input[name='contact_report[page_path]'][value='/problems/1']"
     assert_select "input[name='contact_report[website]']"
   end

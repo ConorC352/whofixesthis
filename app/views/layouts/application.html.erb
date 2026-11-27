@@ -5,12 +5,16 @@
     <% meta_description = content_for?(:meta_description) ? yield(:meta_description) : "WhoFixesThis.ie helps you find the right Irish council or agency contact for local issues like potholes, street lighting, waste, parking and more." %>
     <% meta_image = content_for?(:meta_image) ? yield(:meta_image) : "#{request.base_url}/social-preview.png" %>
     <% canonical_url = request.base_url + request.path %>
+    <% meta_robots = content_for?(:meta_robots) ? yield(:meta_robots) : nil %>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><%= page_title %></title>
     <link rel="canonical" href="<%= canonical_url %>">
     <meta name="description" content="<%= meta_description %>">
     <meta name="google-site-verification" content="kgx9n5XleGqFoxzFtd_kHmsyc85qAAY4o8TWZkx7ARA">
+    <% if meta_robots.present? %>
+      <meta name="robots" content="<%= meta_robots %>">
+    <% end %>
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="WhoFixesThis.ie">
     <meta property="og:title" content="<%= page_title %>">
@@ -89,7 +93,7 @@
           <%= link_to "About / FAQ", about_path, class: "text-gray-300 underline hover:text-white" %>
         </p>
         <p class="mt-1">
-          <%= link_to "Report bad contact / suggest agency", new_contact_report_path(page_path: request.fullpath), class: "text-gray-300 underline hover:text-white" %>
+          <%= link_to "Report bad contact / suggest agency", new_contact_report_path(page_path: request.fullpath), rel: "nofollow", class: "text-gray-300 underline hover:text-white" %>
         </p>
       </footer>
     </div>
