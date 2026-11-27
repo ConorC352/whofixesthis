@@ -106,6 +106,28 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", agency.bluesky_url, text: "Bluesky"
   end
 
+  test "contact details include copy controls and safe external links" do
+    category = problem_categories(:potholes)
+    category.update!(email_template: "Hello {{council_name}}")
+    agency = agencies(:dublin_roads)
+
+    get problem_path(category), params: { eircode: "D01 X2Y3" }
+
+    assert_response :success
+    assert_select "div[data-copy-to-clipboard-text-value]" do |controllers|
+      values = controllers.map { |element| element["data-copy-to-clipboard-text-value"] }
+      assert_includes values, agency.phone
+      assert_includes values, agency.email
+      assert_includes values, agency.website
+    end
+    assert_select "button[data-action]", minimum: 3
+    assert_select "span[aria-live='polite']", minimum: 3
+    assert_select "a[target='_blank']" do |links|
+      links.each { |link| assert_equal "noopener noreferrer", link["rel"] }
+    end
+    assert_select "a", text: /Open prefilled email/
+  end
+
   test "category with an emergency phone shows a call first panel" do
     category = ProblemCategory.create!(
       name: "Emergency Category",
@@ -402,7 +424,7 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     assert_select "textarea", text: /Dear #{Regexp.escape(second.name)}/
     assert_select "textarea", text: /Council:\s+Dublin City Council/
     assert_select "textarea", text: /Eircode: D01 X2Y3/
-    assert_select "a[href^='mailto:second@example.ie?']", text: /Open email app/
+    assert_select "a[href^='mailto:second@example.ie?']", text: /Open prefilled email/
   end
 
   test "county browse prefills the council when no eircode is supplied" do

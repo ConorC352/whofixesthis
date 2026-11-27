@@ -97,64 +97,89 @@
               <%= agency.verification_label %>
             </span>
             <% if agency.source_url.present? %>
-              <%= link_to "Check official source ↗", agency.source_url, target: "_blank", rel: "noopener", class: "text-irish hover:underline" %>
+              <%= link_to "Check official source ↗", agency.source_url, target: "_blank", rel: "noopener noreferrer", class: "text-irish hover:underline" %>
             <% end %>
           </div>
 
-          <div class="bg-gray-50 rounded-lg p-4 mb-4 space-y-2 text-sm">
+          <div class="bg-gray-50 rounded-lg p-4 mb-4 space-y-3 text-sm">
             <% if agency.council.present? %>
               <p><span class="font-semibold">Council:</span> <%= agency.council.name %></p>
             <% end %>
-            <p><span class="font-semibold">Phone:</span>
-              <a href="tel:<%= agency.phone %>" class="text-irish hover:underline"><%= agency.phone %></a>
-            </p>
+
+            <div class="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-2">
+              <span class="font-semibold shrink-0">Phone:</span>
+              <div class="flex min-w-0 flex-wrap items-start gap-2" data-controller="copy-to-clipboard" data-copy-to-clipboard-text-value="<%= agency.phone %>">
+                <a href="tel:<%= agency.phone %>" class="min-w-0 self-center break-all text-irish hover:underline"><%= agency.phone %></a>
+                <button type="button" data-action="click->copy-to-clipboard#copy" aria-label="Copy phone number" class="inline-flex shrink-0 self-center items-center justify-center w-5 h-5 rounded-md text-gray-500 hover:text-irish hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-irish">
+                  <%= heroicon "clipboard-document", variant: :outline, options: { class: "w-2.5 h-2.5" } %>
+                </button>
+                <span data-copy-to-clipboard-target="status" class="hidden w-full self-center text-xs text-green-700 sm:w-auto" aria-live="polite"></span>
+              </div>
+            </div>
+
             <% if agency.email.present? %>
-              <p><span class="font-semibold">Email:</span>
-                <a href="mailto:<%= agency.email %>" class="text-irish hover:underline"><%= agency.email %></a>
-              </p>
+              <div class="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-2">
+                <span class="font-semibold shrink-0">Email:</span>
+                <div class="flex min-w-0 flex-wrap items-start gap-2" data-controller="copy-to-clipboard" data-copy-to-clipboard-text-value="<%= agency.email %>">
+                  <a href="mailto:<%= agency.email %>" class="min-w-0 self-center break-all text-irish hover:underline"><%= agency.email %></a>
+                  <button type="button" data-action="click->copy-to-clipboard#copy" aria-label="Copy email address" class="inline-flex shrink-0 self-center items-center justify-center w-5 h-5 rounded-md text-gray-500 hover:text-irish hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-irish">
+                    <%= heroicon "clipboard-document", variant: :outline, options: { class: "w-2.5 h-2.5" } %>
+                  </button>
+                  <span data-copy-to-clipboard-target="status" class="hidden w-full self-center text-xs text-green-700 sm:w-auto" aria-live="polite"></span>
+                </div>
+              </div>
             <% end %>
+
             <% if agency.website.present? %>
-              <p><span class="font-semibold">Website:</span>
-                <a href="<%= agency.website %>" target="_blank" class="text-irish hover:underline"><%= agency.website %></a>
-              </p>
+              <div class="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-2">
+                <span class="font-semibold shrink-0">Website:</span>
+                <div class="flex min-w-0 flex-wrap items-start gap-2" data-controller="copy-to-clipboard" data-copy-to-clipboard-text-value="<%= agency.website %>">
+                  <a href="<%= agency.website %>" target="_blank" rel="noopener noreferrer" class="min-w-0 self-center break-all text-irish hover:underline"><%= agency.website %></a>
+                  <button type="button" data-action="click->copy-to-clipboard#copy" aria-label="Copy website address" class="inline-flex shrink-0 self-center items-center justify-center w-5 h-5 rounded-md text-gray-500 hover:text-irish hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-irish">
+                    <%= heroicon "clipboard-document", variant: :outline, options: { class: "w-2.5 h-2.5" } %>
+                  </button>
+                  <span data-copy-to-clipboard-target="status" class="hidden w-full self-center text-xs text-green-700 sm:w-auto" aria-live="polite"></span>
+                </div>
+              </div>
             <% end %>
+
             <% if agency.twitter_url.present? %>
               <p><span class="font-semibold">X / Twitter:</span>
-                <a href="<%= agency.twitter_url %>" target="_blank" class="text-irish hover:underline"><%= agency.twitter_url %></a>
+                <a href="<%= agency.twitter_url %>" target="_blank" rel="noopener noreferrer" class="break-all text-irish hover:underline"><%= agency.twitter_url %></a>
               </p>
             <% end %>
             <% if agency.bluesky_url.present? %>
               <p><span class="font-semibold">Bluesky:</span>
-                <a href="<%= agency.bluesky_url %>" target="_blank" class="text-blue-600 hover:underline"><%= agency.bluesky_url %></a>
+                <a href="<%= agency.bluesky_url %>" target="_blank" rel="noopener noreferrer" class="break-all text-blue-600 hover:underline"><%= agency.bluesky_url %></a>
               </p>
             <% end %>
           </div>
 
-          <div class="flex gap-3 flex-wrap">
-            <a href="tel:<%= agency.phone %>" class="bg-irish hover:bg-irish-dark hover:text-irish-light text-white px-5 py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
+          <div class="flex flex-col sm:flex-row gap-3">
+            <a href="tel:<%= agency.phone %>" class="w-full sm:w-auto justify-center bg-irish hover:bg-irish-dark hover:text-irish-light text-white px-5 py-3 sm:py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
               <%= heroicon "phone", variant: :solid, options: { class: "w-4 h-4" } %>
               Call
             </a>
             <% if agency.email.present? %>
-              <a href="mailto:<%= agency.email %>" class="bg-irish hover:bg-irish-dark hover:text-irish-light text-white px-5 py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
+              <a href="mailto:<%= agency.email %>" class="w-full sm:w-auto justify-center bg-irish hover:bg-irish-dark hover:text-irish-light text-white px-5 py-3 sm:py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
                 <%= heroicon "envelope", variant: :solid, options: { class: "w-4 h-4" } %>
                 Email
               </a>
             <% end %>
             <% if agency.website.present? %>
-              <a href="<%= agency.website %>" target="_blank" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-5 py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
+              <a href="<%= agency.website %>" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto justify-center bg-gray-100 hover:bg-gray-200 text-gray-700 px-5 py-3 sm:py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
                 <%= heroicon "globe-alt", variant: :outline, options: { class: "w-4 h-4" } %>
                 Website
               </a>
             <% end %>
             <% if agency.twitter_url.present? %>
-              <a href="<%= agency.twitter_url %>" target="_blank" class="bg-black hover:bg-gray-800 text-white px-5 py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
+              <a href="<%= agency.twitter_url %>" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto justify-center bg-black hover:bg-gray-800 text-white px-5 py-3 sm:py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
                 <%= x_icon %>
                 Post on X
               </a>
             <% end %>
             <% if agency.bluesky_url.present? %>
-              <a href="<%= agency.bluesky_url %>" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
+              <a href="<%= agency.bluesky_url %>" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto justify-center bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 sm:py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
                 <%= bluesky_icon %>
                 Bluesky
               </a>
@@ -214,7 +239,7 @@
         <% draft = drafts[index] %>
         <div data-email-draft-target="recipient" data-index="<%= index %>" class="text-sm mb-3 <%= "hidden" unless index.zero? %>">
           Send to: <a href="mailto:<%= agency.email %>" class="text-irish hover:underline font-medium"><%= agency.email %></a>
-          <a href="<%= prefilled_email_link(agency, draft) %>" class="inline-flex items-center bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-semibold ml-3">Open email app ↗</a>
+          <a href="<%= prefilled_email_link(agency, draft) %>" class="inline-flex items-center bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-semibold ml-3">Open prefilled email ↗</a>
         </div>
         <textarea data-email-draft-target="draft"
                   data-index="<%= index %>"
