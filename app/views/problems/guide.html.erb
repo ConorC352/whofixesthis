@@ -68,10 +68,8 @@
           <% end %>
 
           <div class="mt-5 flex flex-wrap items-center gap-4">
-            <noscript>
-              <%= f.submit "Show contacts →", class: "bg-irish hover:bg-irish-dark text-white px-6 py-3 rounded-xl font-bold cursor-pointer" %>
-            </noscript>
-            <%= link_to "Use Eircode instead", root_path({ eircode: @eircode, category_id: @selected_category.id }.compact), class: "text-irish hover:underline text-sm font-semibold" %>
+            <%= f.submit "Show contacts →", class: "bg-irish hover:bg-irish-dark text-white px-6 py-3 rounded-xl font-bold cursor-pointer" %>
+            <%= link_to "Use Eircode instead", root_path({ eircode: @eircode.presence, category_id: @selected_category.id }.compact), class: "text-irish hover:underline text-sm font-semibold" %>
           </div>
         <% else %>
           <label class="block text-lg font-semibold text-gray-700 mb-2">Enter your Eircode</label>
@@ -112,7 +110,7 @@
         <% elsif @needs_council_selection %>
           <p class="mt-4 text-amber-700 text-sm">More than one council covers <%= @matched_county %>. Choose your council area above for exact results.</p>
         <% elsif @selected_council.present? %>
-          <p class="mt-4 text-irish text-sm font-medium">Showing results for <strong><%= @selected_council.name %></strong></p>
+          <p class="mt-4 text-irish text-sm font-medium">Location set to <strong><%= @selected_council.name %></strong></p>
         <% end %>
       <% end %>
     </section>

@@ -497,6 +497,20 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     assert_select "svg.text-irish", minimum: 1
   end
 
+  test "guided county back step keeps a visible way to continue" do
+    category = problem_categories(:potholes)
+    council = Council.create!(name: "Kildare County Council", county: "Kildare", website: "https://www.kildare.ie")
+
+    get root_path, params: { category_id: category.id, browse: "county", county: "Kildare", council_id: council.id, flow: "guided" }
+
+    assert_response :success
+    assert_select "select[name=county] option[selected]", text: "Kildare"
+    assert_select "input[type=submit][value='Show contacts →']"
+    assert_select "noscript input[type=submit]", count: 0
+    assert_select "p", text: /Location set to Kildare County Council/
+    assert_select "p", text: /Showing results for/, count: 0
+  end
+
   test "guided flow preserves the chosen category when a council is needed" do
     Council.create!(name: "Galway City Council", county: "Galway", website: "https://www.galwaycity.ie")
     Council.create!(name: "Galway County Council", county: "Galway", website: "https://www.galway.ie")
