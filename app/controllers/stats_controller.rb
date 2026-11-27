@@ -78,8 +78,6 @@ class StatsController < ApplicationController
     @trend_series = build_series.call(weekly)
     county_weekly = {}
     COUNTIES_ORDERED.each do |county|
-      next unless county_weekly_counts.key?(county)
-
       county_weekly[county] = build_series.call(county_weekly_counts[county])
     end
 

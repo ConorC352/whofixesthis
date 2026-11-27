@@ -81,6 +81,12 @@ class StatsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, county_stats.dig("Dublin", "total")
 
     county_series = JSON.parse(response.body.match(/var countySeriesMap\s*=\s*([^;]+);/)[1])
+    selector_values = response.body.scan(/<option value="([^"]+)">/).flatten
+
+    assert_equal (["national"] + StatsController::COUNTIES_ORDERED).sort, selector_values.sort
+    assert_equal StatsController::COUNTIES_ORDERED.sort, county_series.keys.sort
+    assert_equal 0, county_series["Galway"].sum { |series| series["data"].sum { |point| point["y"] } }
+
     cork_potholes = county_series["Cork"].find { |series| series["name"] == "Pothole & Road Damage" }
     assert_equal 2, cork_potholes["data"].sum { |point| point["y"] }
 

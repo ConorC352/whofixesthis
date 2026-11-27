@@ -132,6 +132,10 @@
     else { trendChart = new ApexCharts(el, opts); trendChart.render(); }
   }
 
+  function seriesForCounty(value) {
+    return value === 'national' ? nationalSeries : (countySeriesMap[value] || []);
+  }
+
   function getColor(county) {
     var d = countyStats[county]; if (!d) return '#e5e7eb';
     var i = Math.sqrt(d.total / maxTotal);
@@ -198,7 +202,7 @@
     initMap();
     var sel = document.getElementById('trend-county');
     if (sel) sel.addEventListener('change', function(){
-      buildTrendChart(this.value==='national'?nationalSeries:(countySeriesMap[this.value]||nationalSeries), currentWeeks);
+      buildTrendChart(seriesForCounty(this.value), currentWeeks);
     });
     document.querySelectorAll('.trend-period').forEach(function(btn){
       btn.addEventListener('click', function(){
@@ -208,7 +212,7 @@
         });
         currentWeeks=parseInt(btn.dataset.weeks);
         var c=(document.getElementById('trend-county')||{}).value||'national';
-        buildTrendChart(c==='national'?nationalSeries:(countySeriesMap[c]||nationalSeries),currentWeeks);
+        buildTrendChart(seriesForCounty(c),currentWeeks);
       });
     });
   }
