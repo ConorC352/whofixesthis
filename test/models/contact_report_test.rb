@@ -28,10 +28,11 @@ class ContactReportTest < ActiveSupport::TestCase
     assert_includes report.errors[:page_path], "must be a local path"
   end
 
-  test "accepts a local page path" do
+  test "strips query parameters from a local page path" do
     report = ContactReport.new(report_type: "bad_contact", message: "Phone number is wrong", page_path: "/problems/1?eircode=D02")
 
     assert report.valid?
+    assert_equal "/problems/1", report.page_path
   end
 
   test "detects a honeypot submission" do

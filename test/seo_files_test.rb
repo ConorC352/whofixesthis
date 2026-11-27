@@ -9,7 +9,8 @@ class SeoFilesTest < ActionDispatch::IntegrationTest
       "https://whofixesthis.ie/",
       "https://whofixesthis.ie/browse",
       "https://whofixesthis.ie/stats",
-      "https://whofixesthis.ie/about"
+      "https://whofixesthis.ie/about",
+      "https://whofixesthis.ie/privacy"
     ], Nokogiri::XML(response.body).css("url loc").map(&:text)
   end
 

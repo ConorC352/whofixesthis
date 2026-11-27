@@ -1,4 +1,5 @@
 require "test_helper"
+require "net/http"
 
 class AgencyLinkCheckerTest < ActiveSupport::TestCase
   FakeResponse = Struct.new(:code, :headers) do

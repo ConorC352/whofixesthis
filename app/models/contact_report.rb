@@ -16,6 +16,7 @@ class ContactReport < ApplicationRecord
   validates :page_path, length: { maximum: 500 }
   validate :page_path_is_local
 
+  before_validation :strip_page_path_params
   before_save :sync_reviewed_at
 
   attr_accessor :website, :started_at
@@ -42,12 +43,30 @@ class ContactReport < ApplicationRecord
     status != "pending"
   end
 
+  def page_path=(value)
+    @page_path_source = value
+    write_attribute(:page_path, sanitized_page_path(value))
+  end
+
   private
 
-  def page_path_is_local
-    return if page_path.blank?
+  def strip_page_path_params
+    write_attribute(:page_path, sanitized_page_path(page_path))
+  end
 
-    unless page_path.start_with?("/") && !page_path.start_with?("//")
+  def sanitized_page_path(value)
+    return if value.blank?
+
+    URI.parse(value).path
+  rescue URI::InvalidURIError
+    nil
+  end
+
+  def page_path_is_local
+    source = @page_path_source.presence || page_path
+    return if source.blank?
+
+    unless source.start_with?("/") && !source.start_with?("//")
       errors.add(:page_path, "must be a local path")
     end
   end
