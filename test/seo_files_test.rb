@@ -20,4 +20,11 @@ class SeoFilesTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Disallow: /admin"
     assert_includes response.body, "Sitemap: https://whofixesthis.ie/sitemap.xml"
   end
+
+  test "homepage includes Google verification meta tag" do
+    get root_path
+
+    assert_response :success
+    assert_select "meta[name=\"google-site-verification\"][content=\"kgx9n5XleGqFoxzFtd_kHmsyc85qAAY4o8TWZkx7ARA\"]", count: 1
+  end
 end
