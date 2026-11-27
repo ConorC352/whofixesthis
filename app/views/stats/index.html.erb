@@ -75,7 +75,7 @@
       <div class="flex gap-3 items-center flex-wrap">
         <select id="trend-county" class="min-w-[9rem] border rounded-lg pl-3 pr-10 py-2 text-sm focus:outline-none focus:border-irish">
           <option value="national">Nationwide</option>
-          <% StatsController::COUNTIES_ORDERED.each do |county| %>
+          <% @trend_counties.each do |county| %>
             <option value="<%= county %>"><%= county %></option>
           <% end %>
         </select>

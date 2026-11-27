@@ -34,6 +34,10 @@ class StatsController < ApplicationController
 
     @total_lookups = counts_by_category.values.sum
     @national_top = top_categories(counts_by_category, limit: 6)
+    @trend_counties = COUNTIES_ORDERED.sort_by do |county|
+      total = counts_by_county[county]
+      [total.positive? ? 0 : 1, -total, county]
+    end
 
     county_map_data = {}
     COUNTIES_ORDERED.each do |county|
