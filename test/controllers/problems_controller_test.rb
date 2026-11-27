@@ -446,6 +446,9 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "a[href=?]", root_path, text: /Use guided finder instead/
+    assert_select "a[href=?]", browse_path, text: /Browse by location/, count: 0
+    assert_select "a[href=?]", root_path, text: /Guided finder/
+    assert_select "a[href=?] span", root_path, text: "Guided"
   end
 
   test "find path redirects to homepage" do

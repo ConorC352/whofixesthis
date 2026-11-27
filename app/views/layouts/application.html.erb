@@ -54,9 +54,10 @@
             </span>
           <% end %>
           <div class="flex gap-2 items-center">
-            <%= link_to browse_path, class: "text-white hover:bg-irish-dark hover:text-irish-light px-2 py-2 rounded text-sm font-medium whitespace-nowrap" do %>
-              <span class="hidden sm:inline">Browse by location</span>
-              <span class="sm:hidden">Browse</span>
+            <% on_browse_page = request.path == browse_path %>
+            <%= link_to on_browse_page ? root_path : browse_path, class: "text-white hover:bg-irish-dark hover:text-irish-light px-2 py-2 rounded text-sm font-medium whitespace-nowrap" do %>
+              <span class="hidden sm:inline"><%= on_browse_page ? "Guided finder" : "Browse by location" %></span>
+              <span class="sm:hidden"><%= on_browse_page ? "Guided" : "Browse" %></span>
             <% end %>
             <%= link_to stats_path, class: "flex items-center text-white gap-1.5 bg-white/10 border border-white/20 hover:bg-white/20 hover:text-white px-2 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap" do %>
               <%= heroicon "presentation-chart-line", variant: :outline, options: { class: "w-4 h-4" } %>
