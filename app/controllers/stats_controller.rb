@@ -71,7 +71,7 @@ class StatsController < ApplicationController
     end
 
     build_series = lambda do |counts|
-      @categories.map do |id, category|
+      @categories.sort_by { |id, _category| [-counts[id].values.sum, id] }.map do |id, category|
         {
           name: category.name,
           data: all_weeks.map { |week| { x: week.iso8601, y: counts[id][week] } }
