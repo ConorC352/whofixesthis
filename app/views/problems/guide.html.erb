@@ -39,7 +39,7 @@
       <h1 class="text-3xl font-bold text-irish-dark mb-2">Where is it?</h1>
       <p class="text-gray-500 mb-2">
         <strong class="text-gray-800"><%= @selected_category.name %></strong>.
-        <%= link_to "Change", root_path(location_params), class: "font-semibold underline" %>
+        <%= link_to "Change", root_path(location_params), class: "text-irish-dark hover:text-irish font-semibold underline" %>
       </p>
 
       <%= form_with url: problem_path(@selected_category), method: :get, local: true do |f| %>
