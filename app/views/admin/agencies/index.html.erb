@@ -1,16 +1,32 @@
 <div class="max-w-4xl mx-auto">
   <div class="flex justify-between items-center mb-6">
     <h1 class="text-3xl font-bold">Agencies</h1>
+    <% search_params = { q: params[:q].presence }.compact %>
+    <% filter_params = {} %>
+    <% filter_params[:needs_verification] = "1" if params[:needs_verification] == "1" %>
+    <% filter_params[:link_issue] = "1" if params[:link_issue] == "1" %>
     <div class="flex items-center gap-4">
-      <% if params[:needs_verification] == "1" || params[:link_issue] == "1" %>
-        <%= link_to "Show all", admin_agencies_path, class: "text-green-700 hover:underline font-semibold" %>
+      <% if filter_params.any? %>
+        <%= link_to "Show all", admin_agencies_path(search_params), class: "text-green-700 hover:underline font-semibold" %>
       <% else %>
-        <%= link_to "Only needs checking", admin_agencies_path(needs_verification: 1), class: "text-amber-700 hover:underline font-semibold" %>
-        <%= link_to "Only link issues", admin_agencies_path(link_issue: 1), class: "text-red-700 hover:underline font-semibold" %>
+        <%= link_to "Only needs checking", admin_agencies_path(search_params.merge(needs_verification: 1)), class: "text-amber-700 hover:underline font-semibold" %>
+        <%= link_to "Only link issues", admin_agencies_path(search_params.merge(link_issue: 1)), class: "text-red-700 hover:underline font-semibold" %>
       <% end %>
       <%= link_to "Add Agency", new_admin_agency_path, class: "bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded font-semibold" %>
     </div>
   </div>
+
+  <%= form_with url: admin_agencies_path, method: :get, local: true, class: "mb-6 flex flex-col sm:flex-row gap-2" do %>
+    <% filter_params.each do |key, value| %>
+      <%= hidden_field_tag key, value %>
+    <% end %>
+    <%= label_tag :q, "Search agencies", class: "sr-only" %>
+    <%= search_field_tag :q, params[:q], placeholder: "Search name, council, category, email or website", class: "flex-1 rounded border border-gray-300 px-3 py-2" %>
+    <%= submit_tag "Search", name: nil, class: "bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded font-semibold" %>
+    <% if params[:q].present? %>
+      <%= link_to "Clear", admin_agencies_path(filter_params), class: "text-gray-600 hover:underline px-3 py-2 text-center" %>
+    <% end %>
+  <% end %>
 
   <% if @agencies.any? %>
     <div class="bg-white rounded-lg shadow overflow-hidden">
@@ -57,7 +73,11 @@
     </div>
   <% else %>
     <div class="bg-yellow-50 border-l-4 border-yellow-500 p-6 rounded">
-      <p class="text-yellow-800">No agencies yet. <%= link_to "Create one", new_admin_agency_path, class: "font-semibold hover:underline" %></p>
+      <% if params[:q].present? %>
+        <p class="text-yellow-800">No agencies match "<%= params[:q] %>".</p>
+      <% else %>
+        <p class="text-yellow-800">No agencies yet. <%= link_to "Create one", new_admin_agency_path, class: "font-semibold hover:underline" %></p>
+      <% end %>
     </div>
   <% end %>
 </div>

@@ -1,7 +1,7 @@
 module Admin
   class AgenciesController < ApplicationController
     def index
-      @agencies = Agency.all.includes(:council, :problem_categories)
+      @agencies = Agency.search(params[:q]).includes(:council, :problem_categories).order(:name)
       @agencies = @agencies.needs_verification if params[:needs_verification] == "1"
       @agencies = @agencies.links_needing_attention if params[:link_issue] == "1"
     end

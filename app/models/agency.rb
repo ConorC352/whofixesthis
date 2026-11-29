@@ -21,6 +21,23 @@ class Agency < ApplicationRecord
     where(link_status: LINK_STATUSES_NEEDING_ATTENTION).where(link_ignored_at: nil)
   }
 
+  def self.search(query)
+    return all if query.blank?
+
+    term = "%#{sanitize_sql_like(query.strip.downcase)}%"
+    left_joins(:council, :problem_categories)
+      .where(
+        "LOWER(agencies.name) LIKE :term OR
+         LOWER(agencies.description) LIKE :term OR
+         LOWER(agencies.email) LIKE :term OR
+         LOWER(agencies.website) LIKE :term OR
+         LOWER(councils.name) LIKE :term OR
+         LOWER(problem_categories.name) LIKE :term",
+        term: term
+      )
+      .distinct
+  end
+
   def verification_state
     return :unknown if last_verified_at.blank?
     last_verified_at < VERIFICATION_STALE_AFTER.ago ? :stale : :fresh

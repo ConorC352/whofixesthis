@@ -23,6 +23,29 @@ class Admin::AgenciesControllerTest < ActionDispatch::IntegrationTest
     assert_select "td", text: agencies(:cork_roads).name, count: 0
   end
 
+  test "index can search agencies by name email or council" do
+    admin_login
+
+    get admin_agencies_path(q: "dublincity")
+
+    assert_response :success
+    assert_select "td", text: agencies(:dublin_roads).name
+    assert_select "td", text: agencies(:cork_roads).name, count: 0
+    assert_select "input[name='q'][value='dublincity']", count: 1
+  end
+
+  test "search can be combined with existing filters" do
+    admin_login
+    agencies(:cork_roads).update!(last_verified_at: Time.current)
+
+    get admin_agencies_path(q: "roads", needs_verification: 1)
+
+    assert_response :success
+    assert_select "td", text: agencies(:dublin_roads).name
+    assert_select "td", text: agencies(:cork_roads).name, count: 0
+    assert_select "input[name='needs_verification'][value='1']", count: 1
+  end
+
   test "admin can ignore and unignore a link warning" do
     admin_login
     agency = agencies(:dublin_roads)
