@@ -24,10 +24,12 @@
     <%= link_to back_path, class: "inline-flex items-center gap-2 text-irish hover:text-irish-dark font-semibold" do %>
       <%= heroicon "arrow-left", variant: :outline, options: { class: "w-4 h-4" } %>
       <%= back_label %>
-      <% if @eircode.present? %>
-        <span class="text-gray-400 font-normal text-sm">(<%= @eircode %>)</span>
-      <% elsif @matched_county.present? %>
-        <span class="text-gray-400 font-normal text-sm">(<%= @matched_county %>)</span>
+      <% unless @national_only %>
+        <% if @eircode.present? %>
+          <span class="text-gray-400 font-normal text-sm">(<%= @eircode %>)</span>
+        <% elsif @matched_county.present? %>
+          <span class="text-gray-400 font-normal text-sm">(<%= @matched_county %>)</span>
+        <% end %>
       <% end %>
     <% end %>
   </div>

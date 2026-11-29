@@ -514,6 +514,39 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to problem_path(category, flow: "guided")
   end
 
+  test "guided flow preserves a known county for national-only categories" do
+    category = problem_categories(:electricity)
+
+    get root_path, params: { category_id: category.id, county: "Dublin" }
+
+    assert_redirected_to problem_path(category, county: "Dublin", browse: "county", flow: "guided")
+  end
+
+  test "national-only results log a known county without showing it" do
+    category = problem_categories(:electricity)
+
+    assert_difference "Lookup.count", 1 do
+      get problem_path(category), params: { county: "Dublin", flow: "guided" }
+    end
+
+    assert_response :success
+    assert_equal "Dublin", Lookup.last.county
+    assert_select "p", text: "Handled nationally - no Eircode needed"
+    assert_select "a[href=?]", root_path do |link|
+      assert_no_match /\(Dublin\)/, link.text
+    end
+  end
+
+  test "national-only results log the county from a known eircode" do
+    category = problem_categories(:electricity)
+
+    assert_difference "Lookup.count", 1 do
+      get problem_path(category), params: { eircode: "D01 X2Y3", flow: "guided" }
+    end
+
+    assert_equal "Dublin", Lookup.last.county
+  end
+
   test "national-only results need no location and log a national lookup" do
     category = problem_categories(:electricity)
 

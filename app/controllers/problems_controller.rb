@@ -130,15 +130,16 @@ class ProblemsController < ApplicationController
     @eircode = params[:eircode].to_s.strip.upcase
     @counties = COUNTIES_ORDERED
     @selected_category = ProblemCategory.find_by(id: params[:category_id])
-    return redirect_to problem_path(@selected_category, flow: "guided") if @selected_category&.national_only?
-
-    @categories = ordered_categories
     @county_browse = params[:browse].to_s == "county" || (@eircode.blank? && params[:county].present?)
 
     @matched_county, @county_councils, @selected_council = resolve_location(@eircode, params[:county], params[:council_id])
     @needs_council_selection = @county_councils.size > 1 && @selected_council.nil?
     @eircode_unmatched = @eircode.present? && @matched_county.nil?
     @county_unmatched = @county_browse && params[:county].present? && @matched_county.nil?
+
+    return redirect_to problem_path(@selected_category, location_params.except(:council_id).merge(flow: "guided")) if @selected_category&.national_only?
+
+    @categories = ordered_categories
   end
 
   def show
@@ -163,7 +164,7 @@ class ProblemsController < ApplicationController
 
     if @national_only
       @agencies = national_agencies.to_a
-      Lookup.create(county: Lookup::NATIONAL_COUNTY, problem_category: @category)
+      Lookup.create(county: @matched_county || Lookup::NATIONAL_COUNTY, problem_category: @category)
     elsif @needs_council_selection
       target = @guided ? root_path(location_params.merge(category_id: @category.id)) : browse_path(location_params)
       return redirect_to target
