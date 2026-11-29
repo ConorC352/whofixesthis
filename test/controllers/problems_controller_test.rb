@@ -416,6 +416,8 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "button[data-email-draft-target=button]", minimum: 2
+    assert_select "button#copy-btn[data-action='click->email-draft#copy']"
+    assert_select "script", text: /copyTemplate/, count: 0
     assert_select "button", text: agencies(:dublin_roads).name
     assert_select "button", text: second.name
     assert_select "textarea[data-email-draft-target=draft]", minimum: 2

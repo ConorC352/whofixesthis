@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["map", "placeholder", "detail", "countyName", "countyTotal", "issues", "reportLink"]
-  static values  = { stats: Object, geojsonUrl: String }
+  static values  = { stats: Object, geojsonUrl: String, reportBasePath: String }
 
   connect() {
     if (typeof L === "undefined" || this.mapTarget._leaflet_id) return
@@ -11,8 +11,13 @@ export default class extends Controller {
     this.initMap()
   }
 
+  disconnect() {
+    this.map?.remove()
+    this.map = null
+  }
+
   initMap() {
-    const map = L.map(this.mapTarget, {
+    this.map = L.map(this.mapTarget, {
       center: [53.1, -8.1], zoom: 7, minZoom: 6, maxZoom: 10,
       maxBounds: [[50.5, -11.5], [55.6, -5.0]], maxBoundsViscosity: 0.8,
       zoomControl: true, scrollWheelZoom: false
@@ -21,7 +26,7 @@ export default class extends Controller {
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: "© <a href='https://openstreetmap.org'>OpenStreetMap</a> contributors",
       maxZoom: 10
-    }).addTo(map)
+    }).addTo(this.map)
 
     const hoverOverlay    = L.geoJSON(null, { style: () => ({ weight: 2.5, color: "#169b62", fill: false }) })
     const selectedOverlay = L.geoJSON(null, { style: () => ({ weight: 3,   color: "#0d5c3a", fill: false }) })
@@ -36,7 +41,7 @@ export default class extends Controller {
             layer.on({
               mouseover: () => {
                 if (layer !== this.selectedLayer) { hoverOverlay.clearLayers(); hoverOverlay.addData(feature) }
-                if (!this.selectedCounty) this.showCounty(name, true)
+                if (!this.selectedCounty) this.showCounty(name)
               },
               mouseout: () => {
                 hoverOverlay.clearLayers()
@@ -47,15 +52,15 @@ export default class extends Controller {
                 this.selectedLayer  = layer
                 this.selectedCounty = name
                 selectedOverlay.clearLayers(); selectedOverlay.addData(feature)
-                this.showCounty(name, false)
+                this.showCounty(name)
               }
             })
           }
-        }).addTo(map)
+        }).addTo(this.map)
 
-        hoverOverlay.addTo(map)
-        selectedOverlay.addTo(map)
-        map.fitBounds(geojsonLayer.getBounds(), { padding: [20, 20], maxZoom: 8 })
+        hoverOverlay.addTo(this.map)
+        selectedOverlay.addTo(this.map)
+        this.map.fitBounds(geojsonLayer.getBounds(), { padding: [20, 20], maxZoom: 8 })
       })
       .catch(() => {
         this.mapTarget.innerHTML = '<div class="flex items-center justify-center h-full text-gray-400 text-sm p-8 text-center">Map data temporarily unavailable.</div>'
@@ -87,7 +92,7 @@ export default class extends Controller {
       .trim()
   }
 
-  showCounty(name, isHover) {
+  showCounty(name) {
     const data = this.statsValue[name]
     this.placeholderTarget.classList.add("hidden")
     this.detailTarget.classList.remove("hidden")
@@ -110,6 +115,11 @@ export default class extends Controller {
       })
     } else {
       this.issuesTarget.innerHTML = '<li class="text-gray-400 text-sm italic">No data yet for this county.</li>'
+    }
+
+    if (this.hasReportLinkTarget) {
+      const separator = this.reportBasePathValue.includes("?") ? "&" : "?"
+      this.reportLinkTarget.href = `${this.reportBasePathValue}${separator}browse=county&county=${encodeURIComponent(name)}`
     }
   }
 

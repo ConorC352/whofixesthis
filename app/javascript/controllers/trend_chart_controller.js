@@ -19,13 +19,13 @@ export default class extends Controller {
   }
 
   changePeriod(event) {
-    document.querySelectorAll("[data-trend-chart-period]").forEach(b => {
-      b.classList.toggle("bg-white",   b === event.currentTarget)
-      b.classList.toggle("shadow",     b === event.currentTarget)
-      b.classList.toggle("text-irish", b === event.currentTarget)
-      b.classList.toggle("text-gray-500", b !== event.currentTarget)
+    this.element.querySelectorAll("[data-trend-chart-period]").forEach(button => {
+      button.classList.toggle("bg-white", button === event.currentTarget)
+      button.classList.toggle("shadow", button === event.currentTarget)
+      button.classList.toggle("text-irish", button === event.currentTarget)
+      button.classList.toggle("text-gray-500", button !== event.currentTarget)
     })
-    this.currentWeeks = parseInt(event.currentTarget.dataset.trendChartPeriod)
+    this.currentWeeks = parseInt(event.currentTarget.dataset.trendChartPeriod, 10)
     this.refreshChart()
   }
 
@@ -37,12 +37,16 @@ export default class extends Controller {
     const county = this.countyTarget.value
     const series = county === "national"
       ? this.nationalSeriesValue
-      : (this.countySeriesValue[county] || this.nationalSeriesValue)
+      : (this.countySeriesValue[county] || [])
     this.buildChart(series, this.currentWeeks)
   }
 
   buildChart(series, weeks) {
     const sliced = series.map(s => ({ ...s, data: s.data.slice(-weeks) }))
+    const maxValue = sliced.reduce((max, s) =>
+      s.data.reduce((m, point) => Math.max(m, Number(point.y) || 0), max), 0)
+    const tickAmount = maxValue <= 5 ? Math.max(maxValue, 1) : 5
+    const yMax = maxValue <= 5 ? Math.max(maxValue, 1) : Math.ceil(maxValue / tickAmount) * tickAmount
     const opts = {
       series: sliced,
       chart: { type: "area", height: 320, toolbar: { show: false }, animations: { enabled: true, speed: 400 }, fontFamily: "inherit" },
@@ -50,7 +54,14 @@ export default class extends Controller {
       stroke: { curve: "smooth", width: 2 },
       fill: { type: "gradient", gradient: { shadeIntensity: 1, inverseColors: false, opacityFrom: 0.35, opacityTo: 0.02, stops: [0, 90] } },
       xaxis: { type: "datetime", labels: { datetimeUTC: false, format: "dd MMM" }, axisBorder: { show: false }, axisTicks: { show: false } },
-      yaxis: { labels: { formatter: v => Math.round(v) }, title: { text: "Lookups", style: { color: "#9ca3af", fontWeight: 400 } } },
+      yaxis: {
+        min: 0,
+        max: yMax,
+        tickAmount,
+        forceNiceScale: false,
+        decimalsInFloat: 0,
+        labels: { formatter: value => Math.round(value).toLocaleString() }
+      },
       tooltip: { x: { format: "dd MMM 'yy" }, shared: true, intersect: false },
       legend: { position: "top", horizontalAlign: "left" },
       colors: COLORS,

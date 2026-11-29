@@ -41,183 +41,62 @@
     <% end %>
   </div>
 
-  <div class="bg-white rounded-2xl shadow-md p-8 mb-8">
+  <div class="bg-white rounded-2xl shadow-md p-8 mb-8"
+       data-controller="county-map"
+       data-county-map-stats-value="<%= @county_map_json %>"
+       data-county-map-geojson-url-value="<%= counties_geojson_path %>"
+       data-county-map-report-base-path-value="<%= browse_path %>">
     <h2 class="text-xl font-bold text-gray-800 mb-2">Top Issues by County</h2>
     <p class="text-gray-500 text-sm mb-6">Click any county to see its most looked-up issues.</p>
     <div class="flex flex-col lg:flex-row gap-6">
-      <div id="ireland-map" class="rounded-xl overflow-hidden border border-gray-100 lg:flex-1" style="height: 480px; min-width: 0;"></div>
+      <div id="ireland-map" class="rounded-xl overflow-hidden border border-gray-100 lg:flex-1" style="height: 480px; min-width: 0;" data-county-map-target="map"></div>
       <div class="lg:w-64 flex-shrink-0">
-        <div id="county-placeholder" class="h-full flex flex-col items-center justify-center text-gray-400 py-12 lg:py-0">
+        <div id="county-placeholder" class="h-full flex flex-col items-center justify-center text-gray-400 py-12 lg:py-0" data-county-map-target="placeholder">
           <%= heroicon "cursor-arrow-rays", variant: :outline, options: { class: "w-12 h-12 mb-3 text-gray-300" } %>
           <p class="text-sm text-center">Click a county on the map to see its top issues</p>
         </div>
-        <div id="county-detail" class="hidden">
+        <div id="county-detail" class="hidden" data-county-map-target="detail">
           <div class="flex items-center gap-2 mb-4">
             <%= irish_flag_icon(css_class: "w-6 h-5 rounded-sm shrink-0") %>
-            <h3 id="county-name" class="text-xl font-bold text-irish-dark"></h3>
+            <h3 id="county-name" class="text-xl font-bold text-irish-dark" data-county-map-target="countyName"></h3>
           </div>
-          <p id="county-total" class="text-sm text-gray-500 mb-4"></p>
-          <ol id="county-issues" class="space-y-3"></ol>
+          <p id="county-total" class="text-sm text-gray-500 mb-4" data-county-map-target="countyTotal"></p>
+          <ol id="county-issues" class="space-y-3" data-county-map-target="issues"></ol>
           <div class="mt-6">
-            <%= link_to "Report an issue here", browse_path, id: "county-report-link", class: "inline-block bg-irish hover:text-white text-white px-4 py-2 rounded-lg text-sm font-semibold" %>
+            <%= link_to "Report an issue here", browse_path, id: "county-report-link", class: "inline-block bg-irish hover:text-white text-white px-4 py-2 rounded-lg text-sm font-semibold", data: { county_map_target: "reportLink" } %>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="bg-white rounded-2xl shadow-md p-8 mb-8">
+  <div class="bg-white rounded-2xl shadow-md p-8 mb-8"
+       data-controller="trend-chart"
+       data-trend-chart-national-series-value="<%= @trend_series_json %>"
+       data-trend-chart-county-series-value="<%= @county_weekly_json %>">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
       <div>
         <h2 class="text-xl font-bold text-gray-800">Trends Over Time</h2>
         <p class="text-gray-500 text-sm mt-1">Weekly lookup volume per issue category</p>
       </div>
       <div class="flex gap-3 items-center flex-wrap">
-        <select id="trend-county" class="min-w-[9rem] border rounded-lg pl-3 pr-10 py-2 text-sm focus:outline-none focus:border-irish">
+        <select id="trend-county" class="min-w-[9rem] border rounded-lg pl-3 pr-10 py-2 text-sm focus:outline-none focus:border-irish" data-trend-chart-target="county" data-action="change->trend-chart#changeCounty">
           <option value="national">Nationwide</option>
           <% @trend_counties.each do |county| %>
             <option value="<%= county %>"><%= county %></option>
           <% end %>
         </select>
         <div class="flex gap-1 bg-gray-100 rounded-lg p-1">
-          <button class="trend-period px-3 py-1 rounded text-sm font-medium bg-white shadow text-irish" data-weeks="8">8w</button>
-          <button class="trend-period px-3 py-1 rounded text-sm font-medium text-gray-500" data-weeks="13">3m</button>
-          <button class="trend-period px-3 py-1 rounded text-sm font-medium text-gray-500" data-weeks="26">6m</button>
+          <button type="button" class="trend-period px-3 py-1 rounded text-sm font-medium bg-white shadow text-irish" data-trend-chart-period="8" data-action="click->trend-chart#changePeriod">8w</button>
+          <button type="button" class="trend-period px-3 py-1 rounded text-sm font-medium text-gray-500" data-trend-chart-period="13" data-action="click->trend-chart#changePeriod">3m</button>
+          <button type="button" class="trend-period px-3 py-1 rounded text-sm font-medium text-gray-500" data-trend-chart-period="26" data-action="click->trend-chart#changePeriod">6m</button>
         </div>
       </div>
     </div>
-    <div id="trend-chart"></div>
+    <div id="trend-chart" data-trend-chart-target="chart"></div>
   </div>
 
   <p class="text-xs text-gray-400 text-center mt-4">
     Search data is anonymised - only county and issue type are recorded, never Eircodes. The optional contact form is separate.
   </p>
 </div>
-
-<script>
-(function() {
-  var nationalSeries  = <%= raw @trend_series_json %>;
-  var countySeriesMap = <%= raw @county_weekly_json %>;
-  var countyStats     = <%= raw @county_map_json %>;
-  var COLORS = ['#169b62','#0d5c3a','#2196F3','#FF9800','#9C27B0','#795548','#E91E63','#00BCD4'];
-  var currentWeeks = 8;
-  var reportBasePath = <%= raw browse_path.to_json %>;
-  var trendChart;
-  var maxTotal = Math.max.apply(null, Object.values(countyStats).map(function(d){return d.total;}).concat([1]));
-  var selectedCounty = null, selectedLayer = null;
-
-  function sliceSeries(s, w) { return s.map(function(x){return Object.assign({},x,{data:x.data.slice(-w)});}); }
-
-  function buildTrendChart(series, weeks) {
-    var el = document.getElementById('trend-chart');
-    if (!el || typeof ApexCharts === 'undefined') return;
-    var slicedSeries = sliceSeries(series, weeks);
-    var maxValue = slicedSeries.reduce(function(max, s) {
-      return s.data.reduce(function(m, p) { return Math.max(m, Number(p.y) || 0); }, max);
-    }, 0);
-    var tickAmount = maxValue <= 5 ? Math.max(maxValue, 1) : 5;
-    var yMax = maxValue <= 5 ? Math.max(maxValue, 1) : Math.ceil(maxValue / tickAmount) * tickAmount;
-    var opts = {
-      series: slicedSeries,
-      chart: {type:'area',height:320,toolbar:{show:false},animations:{speed:400},fontFamily:'inherit'},
-      dataLabels:{enabled:false}, stroke:{curve:'smooth',width:2},
-      fill:{type:'gradient',gradient:{opacityFrom:0.35,opacityTo:0.02,stops:[0,90]}},
-      xaxis:{type:'datetime',labels:{datetimeUTC:false,format:'dd MMM'},axisBorder:{show:false},axisTicks:{show:false}},
-      yaxis:{min:0,max:yMax,tickAmount:tickAmount,forceNiceScale:false,decimalsInFloat:0,labels:{formatter:function(v){return Math.round(v).toLocaleString();}}},
-      tooltip:{x:{format:"dd MMM 'yy"},shared:true,intersect:false},
-      legend:{position:'top',horizontalAlign:'left'},colors:COLORS,
-      grid:{borderColor:'#f1f5f9',strokeDashArray:4}
-    };
-    if (trendChart) { trendChart.updateOptions(opts, true); }
-    else { trendChart = new ApexCharts(el, opts); trendChart.render(); }
-  }
-
-  function seriesForCounty(value) {
-    return value === 'national' ? nationalSeries : (countySeriesMap[value] || []);
-  }
-
-  function getColor(county) {
-    var d = countyStats[county]; if (!d) return '#e5e7eb';
-    var i = Math.sqrt(d.total / maxTotal);
-    return 'hsl(150,70%,' + Math.round(75 - i * 45) + '%)';
-  }
-
-  function normalise(props) {
-    var r = props.NAME_1||props.NAME_TAG||props.COUNTY||props.name||props.NAME||props.county||'';
-    if ((!r || r === 'NA') && props.VARNAME_1) r = props.VARNAME_1;
-    if (r === 'Corcaigh') r = 'Cork';
-    return r.replace(/^Co(?:\.|\s+)/i,'').replace(/^County\s+/i,'').replace(/\s+City\s+and\s+County$/i,'').replace(/\s+City$/i,'').replace(/\s+County$/i,'').trim();
-  }
-
-  function showCounty(name) {
-    var d = countyStats[name];
-    document.getElementById('county-placeholder').classList.add('hidden');
-    document.getElementById('county-detail').classList.remove('hidden');
-    document.getElementById('county-name').textContent = name;
-    document.getElementById('county-total').textContent = d ? d.total.toLocaleString()+' total lookups' : 'No data yet';
-    var list = document.getElementById('county-issues'); list.innerHTML='';
-    if (d && d.top.length) { d.top.forEach(function(item,i){
-      var li=document.createElement('li'); li.className='flex items-start gap-3 p-3 bg-gray-50 rounded-lg';
-      li.innerHTML='<span class="text-irish font-bold text-lg w-6 shrink-0">#'+(i+1)+'</span><div class="flex-1"><p class="font-semibold text-gray-800 text-sm">'+item.name+'</p><p class="text-gray-400 text-xs">'+item.count.toLocaleString()+' lookups</p></div>';
-      list.appendChild(li);
-    }); }
-    var reportLink = document.getElementById('county-report-link');
-    if (reportLink) {
-      var separator = reportBasePath.indexOf('?') === -1 ? '?' : '&';
-      reportLink.href = reportBasePath + separator + 'browse=county&county=' + encodeURIComponent(name);
-    }
-  }
-
-  function resetPanel() {
-    document.getElementById('county-placeholder').classList.remove('hidden');
-    document.getElementById('county-detail').classList.add('hidden');
-  }
-
-  function initMap() {
-    var el = document.getElementById('ireland-map');
-    if (!el || el._leaflet_id || typeof L === 'undefined') return;
-    var map = L.map(el,{center:[53.1,-8.1],zoom:7,minZoom:6,maxZoom:10,maxBounds:[[50.5,-11.5],[55.6,-5.0]],maxBoundsViscosity:0.8,scrollWheelZoom:false});
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© <a href="https://openstreetmap.org">OpenStreetMap</a> contributors',maxZoom:10}).addTo(map);
-    var hov = L.geoJSON(null,{style:function(){return{weight:2.5,color:'#169b62',fill:false};}});
-    var sel = L.geoJSON(null,{style:function(){return{weight:3,color:'#0d5c3a',fill:false};}});
-    fetch('<%= counties_geojson_path %>').then(function(r){return r.json();}).then(function(data){
-      var gl = L.geoJSON(data,{
-        style:function(f){return{fillColor:getColor(normalise(f.properties)),weight:1,color:'white',fillOpacity:0.85};},
-        onEachFeature:function(feature,layer){
-          var name=normalise(feature.properties);
-          layer.on({
-            mouseover:function(){if(layer!==selectedLayer){hov.clearLayers();hov.addData(feature);}if(!selectedCounty)showCounty(name);},
-            mouseout:function(){hov.clearLayers();if(!selectedCounty)resetPanel();},
-            click:function(){hov.clearLayers();selectedLayer=layer;selectedCounty=name;sel.clearLayers();sel.addData(feature);showCounty(name);}
-          });
-        }
-      }).addTo(map);
-      hov.addTo(map); sel.addTo(map);
-      map.fitBounds(gl.getBounds(),{padding:[20,20],maxZoom:8});
-    }).catch(function(){el.innerHTML='<div class="flex items-center justify-center h-full text-gray-400 text-sm p-8">Map temporarily unavailable.</div>';});
-  }
-
-  function init() {
-    buildTrendChart(nationalSeries, currentWeeks);
-    initMap();
-    var sel = document.getElementById('trend-county');
-    if (sel) sel.addEventListener('change', function(){
-      buildTrendChart(seriesForCounty(this.value), currentWeeks);
-    });
-    document.querySelectorAll('.trend-period').forEach(function(btn){
-      btn.addEventListener('click', function(){
-        document.querySelectorAll('.trend-period').forEach(function(b){
-          b.classList.toggle('bg-white',b===btn);b.classList.toggle('shadow',b===btn);
-          b.classList.toggle('text-irish',b===btn);b.classList.toggle('text-gray-500',b!==btn);
-        });
-        currentWeeks=parseInt(btn.dataset.weeks);
-        var c=(document.getElementById('trend-county')||{}).value||'national';
-        buildTrendChart(seriesForCounty(c),currentWeeks);
-      });
-    });
-  }
-
-  document.addEventListener('DOMContentLoaded', init);
-  document.addEventListener('turbo:load', init);
-})();
-</script>

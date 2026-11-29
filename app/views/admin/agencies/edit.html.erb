@@ -1,4 +1,4 @@
-<div class="max-w-2xl mx-auto">
+<div class="max-w-2xl mx-auto" data-controller="agency-form">
   <h1 class="text-3xl font-bold mb-6">Edit Agency</h1>
 
   <div class="bg-white rounded-lg shadow p-6">
@@ -26,13 +26,13 @@
 
       <div class="mb-4 p-4 bg-green-50 rounded-lg border border-green-200">
         <label class="flex items-center gap-3 cursor-pointer">
-          <%= form.check_box :national, class: "w-5 h-5 text-green-600", id: "agency_national" %>
+          <%= form.check_box :national, class: "w-5 h-5 text-green-600", id: "agency_national", data: { agency_form_target: "national", action: "change->agency-form#toggle" } %>
           <span class="font-semibold text-green-900 flex items-center gap-2"><%= irish_flag_icon %> National Agency</span>
         </label>
         <p class="text-sm text-green-700 mt-1 ml-8">National bodies appear in results for all counties.</p>
       </div>
 
-      <div id="council-field" class="mb-4">
+      <div id="council-field" class="mb-4" data-agency-form-target="councilField">
         <%= form.label :council_id, "Council", class: "block font-semibold mb-2" %>
         <%= form.select :council_id, @councils.map { |c| [c.name, c.id] }, { include_blank: "— Select a council —" }, class: "w-full border rounded px-4 py-2 focus:outline-none focus:border-green-500" %>
         <p class="text-xs text-gray-500 mt-1">Leave blank if this is a national agency.</p>
@@ -93,13 +93,3 @@
     <% end %>
   </div>
 </div>
-
-<script>
-  document.addEventListener("DOMContentLoaded", function() {
-    const checkbox = document.getElementById("agency_national");
-    const councilField = document.getElementById("council-field");
-    function toggle() { councilField.style.opacity = checkbox.checked ? "0.4" : "1"; }
-    checkbox.addEventListener("change", toggle);
-    toggle();
-  });
-</script>

@@ -49,7 +49,7 @@ class StatsControllerTest < ActionDispatch::IntegrationTest
     get stats_path
 
     assert_response :success
-    assert_match(/"Cork":\{"total":1,/, response.body)
+    assert_equal 1, data_value("county-map-stats-value").dig("Cork", "total")
   end
 
   test "national lookups count nationally without appearing as a county" do
@@ -59,14 +59,14 @@ class StatsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
 
-    national_series = JSON.parse(response.body.match(/var nationalSeries\s*=\s*([^;]+);/)[1])
+    national_series = data_value("trend-chart-national-series-value")
     national_potholes = national_series.find { |series| series["name"] == "Pothole & Road Damage" }
     assert_equal(1, national_potholes["data"].sum { |point| point["y"] })
 
     selector_values = response.body.scan(/<option value="([^"]+)">/).flatten
     assert_not_includes selector_values, Lookup::NATIONAL_COUNTY
 
-    county_series = JSON.parse(response.body.match(/var countySeriesMap\s*=\s*([^;]+);/)[1])
+    county_series = data_value("trend-chart-county-series-value")
     assert_not_includes county_series.keys, Lookup::NATIONAL_COUNTY
   end
 
@@ -74,9 +74,8 @@ class StatsControllerTest < ActionDispatch::IntegrationTest
     get stats_path
 
     assert_response :success
-    assert_select "a#county-report-link[href=?]", browse_path
-    assert_match(/var reportBasePath = #{Regexp.escape(browse_path.to_json)};/, response.body)
-    assert_match(/browse=county&county=/, response.body)
+    assert_select "a#county-report-link[href=?][data-county-map-target=?]", browse_path, "reportLink"
+    assert_equal browse_path, css_select("[data-county-map-report-base-path-value]").first["data-county-map-report-base-path-value"]
   end
 
   test "stats page aggregates county totals and weekly trends from one dataset" do
@@ -92,13 +91,13 @@ class StatsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
 
-    county_stats = JSON.parse(response.body.match(/var countyStats\s*=\s*([^;]+);/)[1])
+    county_stats = data_value("county-map-stats-value")
     assert_equal 3, county_stats.dig("Cork", "total")
     assert_equal "Pothole & Road Damage", county_stats.dig("Cork", "top", 0, "name")
     assert_equal 2, county_stats.dig("Cork", "top", 0, "count")
     assert_equal 1, county_stats.dig("Dublin", "total")
 
-    county_series = JSON.parse(response.body.match(/var countySeriesMap\s*=\s*([^;]+);/)[1])
+    county_series = data_value("trend-chart-county-series-value")
     selector_values = response.body.scan(/<option value="([^"]+)">/).flatten
 
     assert_equal "national", selector_values.first
@@ -111,7 +110,7 @@ class StatsControllerTest < ActionDispatch::IntegrationTest
     cork_potholes = county_series["Cork"].find { |series| series["name"] == "Pothole & Road Damage" }
     assert_equal(2, cork_potholes["data"].sum { |point| point["y"] })
 
-    national_series = JSON.parse(response.body.match(/var nationalSeries\s*=\s*([^;]+);/)[1])
+    national_series = data_value("trend-chart-national-series-value")
     national_potholes = national_series.find { |series| series["name"] == "Pothole & Road Damage" }
     assert_equal(3, national_potholes["data"].sum { |point| point["y"] })
     national_totals = national_series.map { |series| series["data"].sum { |point| point["y"] } }
@@ -145,6 +144,8 @@ class StatsControllerTest < ActionDispatch::IntegrationTest
     assert_select "link[href*=leaflet]"
     assert_select "script[src*=leaflet]"
     assert_select "script[src*=apexcharts]"
+    assert_select "[data-controller='county-map']"
+    assert_select "[data-controller='trend-chart']"
   end
 
   test "home page does not load map and chart assets" do
@@ -153,5 +154,11 @@ class StatsControllerTest < ActionDispatch::IntegrationTest
     assert_select "link[href*=leaflet]", count: 0
     assert_select "script[src*=leaflet]", count: 0
     assert_select "script[src*=apexcharts]", count: 0
+  end
+
+  private
+
+  def data_value(attribute)
+    JSON.parse(css_select("[data-#{attribute}]").first["data-#{attribute}"])
   end
 end

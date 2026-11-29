@@ -63,4 +63,21 @@ class Admin::AgenciesControllerTest < ActionDispatch::IntegrationTest
     assert_nil agency.reload.link_ignored_at
     assert_includes Agency.links_needing_attention, agency
   end
+
+  test "agency form uses the agency form Stimulus controller" do
+    admin_login
+
+    get new_admin_agency_path
+
+    assert_response :success
+    assert_select "[data-controller='agency-form']"
+    assert_select "input#agency_national[data-agency-form-target='national'][data-action='change->agency-form#toggle']"
+    assert_select "#council-field[data-agency-form-target='councilField']"
+    assert_select "script", text: /agency_national/, count: 0
+
+    get edit_admin_agency_path(agencies(:dublin_roads))
+
+    assert_response :success
+    assert_select "[data-controller='agency-form']"
+  end
 end
