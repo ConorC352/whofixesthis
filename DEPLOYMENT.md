@@ -37,19 +37,27 @@ systemctl is-active whofixesthis
 
 Root does the pull. The app itself runs as `deploy`.
 
-## Assets
+## Gems and assets
 
-Rebuild assets only when JavaScript or CSS changed:
+If `Gemfile.lock` changed since the last deploy, install the locked gems first:
 
 ```bash
 cd /var/www/whofixesthis
+bundle install
+```
+
+Rebuild assets only when JavaScript or CSS changed. Source the production env before precompiling:
+
+```bash
+cd /var/www/whofixesthis
+set -a && . /etc/whofixesthis.env && set +a
 npm ci
 npm run build
 npm run build:css
 RAILS_ENV=production bundle exec rails assets:precompile
 ```
 
-Normal deploys do not need this step.
+Run the gem and asset commands as `deploy`. Normal deploys do not need these steps.
 
 ## Migrations
 

@@ -20,7 +20,7 @@ National-only categories skip the location step. If a location is already presen
 ## Stack
 
 - Rails 8
-- Ruby 3.3.4
+- Ruby 3.3.x
 - PostgreSQL
 - Tailwind CSS
 - esbuild
@@ -28,7 +28,7 @@ National-only categories skip the location step. If a location is already presen
 
 ## Run locally
 
-You need Ruby 3.3.4, Node.js 18+, npm and PostgreSQL.
+You need Ruby 3.3.4 or another Ruby 3.3.x patch release, Node.js 18+, npm and PostgreSQL.
 
 ```bash
 bundle install

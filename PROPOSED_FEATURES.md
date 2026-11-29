@@ -21,4 +21,5 @@ A short list of things that could make the site easier to use. The main rule sta
 ## Operational notes
 
 - Homepage indexing in Search Console is still pending.
+- McAfee WebAdvisor categorization review is pending after submission; it usually takes 3–5 working days.
 - Watch for stale `/report/new?page_path=...` results after the noindex change.
