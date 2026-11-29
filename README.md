@@ -8,12 +8,12 @@ It is free and non-profit. This repo contains the app code and sample data only.
 
 ## What it does
 
-- Guided finder for local issues, from potholes and illegal dumping to power outages and rail faults
-- Council and national agency contacts, with phone, website, email and social links where available
-- Ready-made email drafts for categories with an email contact
-- Issue Trends based on anonymous lookups: category and county only, no Eircode stored
-- Weekly automated link checks so contact links stay accurate and working
-- Admin area for maintaining councils, agencies, categories, mappings and link reports
+- Guides a user through choosing an issue and shows the relevant council or national agency contacts.
+- Stores phone, email, website and social links for councils and agencies.
+- Builds a draft email when a category has an email contact.
+- Records anonymous lookup counts by category and county only; no Eircode or personal detail is stored.
+- Runs weekly checks on tracked contact URLs and shows failures in the admin area.
+- Provides admin screens for agencies, categories, councils, category mappings and link warnings.
 
 National-only categories skip the location step. If a location is already present in the URL, it is used only to record an anonymous lookup at county level.
 
