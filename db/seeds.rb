@@ -1331,8 +1331,8 @@ puts "✓ #{Agency.count} agencies ready"
 puts "✓ #{AgencyCategoryMapping.count} category mappings ready"
 
 # ── Seed anonymous lookup data (6 months of plausible historical data) ──────
-if Rails.env.production?
-  puts "✓ Skipping lookup trends seed in production"
+if Rails.env.production? || Rails.env.test?
+  puts "✓ Skipping lookup trends seed in #{Rails.env}"
 elsif Lookup.exists?
   puts "✓ Lookup trends already seeded (#{Lookup.count} records) - skipping"
 else
