@@ -14,3 +14,9 @@ cork_roads:
   email: roads@corkcity.ie
   website: https://www.corkcity.ie/roads
   council: cork_city
+
+esb_networks:
+  name: ESB Networks
+  description: National electricity network faults and outages
+  phone: "1800 372 999"
+  national: true

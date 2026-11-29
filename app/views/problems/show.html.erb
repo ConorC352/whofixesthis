@@ -4,13 +4,26 @@
 <div class="max-w-2xl mx-auto">
   <%= render "flow_steps", current_step: 3 if @guided %>
 
-  <% back_path = @guided ? root_path(location_params.merge(category_id: @category.id)) : browse_path(location_params) %>
+  <% back_path = if @national_only
+                   root_path
+                 elsif @guided
+                   root_path(location_params.merge(category_id: @category.id))
+                 else
+                   browse_path(location_params)
+                 end %>
+  <% back_label = if @national_only
+                    "Back to issue types"
+                  elsif @guided
+                    "Back to location"
+                  else
+                    "Back to categories"
+                  end %>
 
   <%# Back link %>
   <div class="mb-6">
     <%= link_to back_path, class: "inline-flex items-center gap-2 text-irish hover:text-irish-dark font-semibold" do %>
       <%= heroicon "arrow-left", variant: :outline, options: { class: "w-4 h-4" } %>
-      <%= @guided ? "Back to location" : "Back to categories" %>
+      <%= back_label %>
       <% if @eircode.present? %>
         <span class="text-gray-400 font-normal text-sm">(<%= @eircode %>)</span>
       <% elsif @matched_county.present? %>
@@ -22,7 +35,9 @@
   <%# Results heading %>
   <div class="mb-6">
     <h1 class="text-3xl font-bold text-irish-dark"><%= @category.name %></h1>
-    <% if @no_local_area.present? %>
+    <% if @national_only %>
+      <p class="text-sm font-semibold text-gray-500 mt-1">Handled nationally - no Eircode needed</p>
+    <% elsif @no_local_area.present? %>
       <p class="text-amber-700 mt-1 flex items-center gap-2 text-sm">
         <%= heroicon "exclamation-triangle", variant: :solid, options: { class: "w-4 h-4 shrink-0" } %>
         No local agencies found for <%= @no_local_area %> - showing national agencies

@@ -1,4 +1,6 @@
 class Lookup < ApplicationRecord
+  NATIONAL_COUNTY = "National"
+
   belongs_to :problem_category
 
   validates :county, presence: true

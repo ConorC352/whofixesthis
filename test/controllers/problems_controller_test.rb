@@ -61,7 +61,6 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "electricity and water categories appear first" do
-    ProblemCategory.create!(name: "Electricity Outage/Fault", description: "Power outages")
     ProblemCategory.create!(name: "Water Supply Issues", description: "Water supply issues")
 
     get browse_path, params: { eircode: "D01 X2Y3" }
@@ -505,6 +504,35 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?]", problem_path(category)
     assert_select "input[name=flow][value=guided]"
     assert_select "a[href=?]", root_path, text: /Back to issue types/
+  end
+
+  test "guided flow skips location for national-only categories" do
+    category = problem_categories(:electricity)
+
+    get root_path, params: { category_id: category.id }
+
+    assert_redirected_to problem_path(category, flow: "guided")
+  end
+
+  test "national-only results need no location and log a national lookup" do
+    category = problem_categories(:electricity)
+
+    assert_difference "Lookup.count", 1 do
+      get problem_path(category), params: { flow: "guided" }
+    end
+
+    assert_response :success
+    assert_select "h1", text: /Electricity Outage\/Fault/
+    assert_select "p", text: "Handled nationally - no Eircode needed"
+    assert_select "input[name=eircode]", count: 0
+    assert_select "a[href=?]", root_path, text: /Back to issue types/
+    assert_select "ol[aria-label=\"Progress\"]" do
+      assert_select "li", text: /What/, count: 1
+      assert_select "li", text: /Where/, count: 1
+      assert_select "li", text: /Who to contact/, count: 1
+      assert_select "svg.text-irish", minimum: 2
+    end
+    assert_equal Lookup::NATIONAL_COUNTY, Lookup.last.county
   end
 
   test "guided results page links back to the guided location step" do

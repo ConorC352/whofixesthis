@@ -52,6 +52,24 @@ class StatsControllerTest < ActionDispatch::IntegrationTest
     assert_match(/"Cork":\{"total":1,/, response.body)
   end
 
+  test "national lookups count nationally without appearing as a county" do
+    Lookup.create!(county: Lookup::NATIONAL_COUNTY, problem_category: problem_categories(:potholes), created_at: 1.week.ago)
+
+    get stats_path
+
+    assert_response :success
+
+    national_series = JSON.parse(response.body.match(/var nationalSeries\s*=\s*([^;]+);/)[1])
+    national_potholes = national_series.find { |series| series["name"] == "Pothole & Road Damage" }
+    assert_equal 1, national_potholes["data"].sum { |point| point["y"] }
+
+    selector_values = response.body.scan(/<option value="([^"]+)">/).flatten
+    assert_not_includes selector_values, Lookup::NATIONAL_COUNTY
+
+    county_series = JSON.parse(response.body.match(/var countySeriesMap\s*=\s*([^;]+);/)[1])
+    assert_not_includes county_series.keys, Lookup::NATIONAL_COUNTY
+  end
+
   test "county report link starts from the browse page" do
     get stats_path
 

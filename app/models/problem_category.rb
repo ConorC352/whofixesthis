@@ -4,4 +4,8 @@ class ProblemCategory < ApplicationRecord
 
   validates :name, presence: true, uniqueness: true
   validates :description, presence: true
+
+  def national_only?
+    agencies.any? && agencies.all?(&:national?)
+  end
 end

@@ -5,3 +5,9 @@ potholes:
 drainage:
   name: Drainage Issues
   description: Blocked drains, flooding, and water drainage problems
+
+electricity:
+  name: Electricity Outage/Fault
+  description: Electricity outages, power cuts, and electrical network faults
+  emergency_phone: "1800 372 999"
+  emergency_guidance: For downed or sparking power lines, stay well clear and call ESB Networks.

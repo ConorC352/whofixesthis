@@ -5,3 +5,7 @@ dublin_potholes:
 dublin_drainage:
   agency: dublin_roads
   problem_category: drainage
+
+esb_electricity:
+  agency: esb_networks
+  problem_category: electricity

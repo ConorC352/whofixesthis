@@ -130,6 +130,8 @@ class ProblemsController < ApplicationController
     @eircode = params[:eircode].to_s.strip.upcase
     @counties = COUNTIES_ORDERED
     @selected_category = ProblemCategory.find_by(id: params[:category_id])
+    return redirect_to problem_path(@selected_category, flow: "guided") if @selected_category&.national_only?
+
     @categories = ordered_categories
     @county_browse = params[:browse].to_s == "county" || (@eircode.blank? && params[:county].present?)
 
@@ -142,6 +144,7 @@ class ProblemsController < ApplicationController
   def show
     @category = ProblemCategory.find(params[:id])
     @guided = params[:flow] == "guided"
+    @national_only = @category.national_only?
     @eircode = params[:eircode].to_s.strip.upcase
     @county_browse = params[:browse].to_s == "county" || (@eircode.blank? && params[:county].present?)
     @local_filtered = false
@@ -151,11 +154,6 @@ class ProblemsController < ApplicationController
     @eircode_unmatched = @eircode.present? && @matched_county.nil?
     @county_unmatched = @county_browse && params[:county].present? && @matched_county.nil?
 
-    if @needs_council_selection
-      target = @guided ? root_path(location_params.merge(category_id: @category.id)) : browse_path(location_params)
-      return redirect_to target
-    end
-
     base = Agency.joins(:problem_categories)
                  .where(problem_categories: { id: @category.id })
                  .includes(:council)
@@ -163,7 +161,13 @@ class ProblemsController < ApplicationController
 
     national_agencies = base.national
 
-    if @matched_county
+    if @national_only
+      @agencies = national_agencies.to_a
+      Lookup.create(county: Lookup::NATIONAL_COUNTY, problem_category: @category)
+    elsif @needs_council_selection
+      target = @guided ? root_path(location_params.merge(category_id: @category.id)) : browse_path(location_params)
+      return redirect_to target
+    elsif @matched_county
       local = if @selected_council
                 base.local.where(council_id: @selected_council.id)
               else
@@ -176,7 +180,6 @@ class ProblemsController < ApplicationController
         @agencies = national_agencies.to_a
         @no_local_area = @selected_council&.name || @matched_county
       end
-      # Track anonymous lookup (county + category only, no Eircode stored)
       Lookup.create(county: @matched_county, problem_category: @category)
     else
       @agencies = base.to_a
@@ -189,7 +192,7 @@ class ProblemsController < ApplicationController
     ProblemCategory.order(
       Arel.sql("CASE name WHEN 'Electricity Outage/Fault' THEN 0 WHEN 'Water Supply Issues' THEN 1 ELSE 2 END"),
       :id
-    ).to_a
+    ).includes(:agencies).to_a
   end
 
   def location_params
