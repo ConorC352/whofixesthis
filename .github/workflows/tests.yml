@@ -39,6 +39,12 @@ jobs:
           node-version: 20
           cache: npm
 
+      - name: Security check
+        run: bundle exec brakeman --no-pager --exit-on-warn -i config/brakeman.ignore
+
+      - name: Lint
+        run: bundle exec rubocop
+
       - run: npm ci
       - run: npm run build
       - run: npm run build:css

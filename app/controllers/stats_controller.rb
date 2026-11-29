@@ -1,6 +1,6 @@
 class StatsController < ApplicationController
-  require 'json'
-  require 'open-uri'
+  require "json"
+  require "open-uri"
 
   COUNTY_NAME_ALIASES = {
     "Corcaigh" => "Cork"

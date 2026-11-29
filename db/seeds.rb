@@ -1339,92 +1339,92 @@ else
   puts "Seeding lookup trends data..."
 
 # Reload category IDs after creation
-cats = ProblemCategory.all.index_by(&:name)
-drainage  = cats["Drainage Issues"]&.id
-potholes  = cats["Pothole & Road Damage"]&.id
-graffiti  = cats["Graffiti & Vandalism"]&.id
-litter    = cats["Litter & Illegal Dumping"]&.id
-lighting  = cats["Street Lighting"]&.id
-parking   = cats["Parking & Traffic"]&.id
+  cats = ProblemCategory.all.index_by(&:name)
+  drainage  = cats["Drainage Issues"]&.id
+  potholes  = cats["Pothole & Road Damage"]&.id
+  graffiti  = cats["Graffiti & Vandalism"]&.id
+  litter    = cats["Litter & Illegal Dumping"]&.id
+  lighting  = cats["Street Lighting"]&.id
+  parking   = cats["Parking & Traffic"]&.id
 
 # County → [category_id, weight] — higher weight = more likely
 # Weights roughly reflect population density and known Irish civic issues
-COUNTY_DISTRIBUTIONS = {
-  "Dublin"     => { potholes => 30, lighting => 25, litter => 20, drainage => 15, graffiti => 7, parking => 3 },
-  "Cork"       => { potholes => 28, drainage => 22, litter => 18, lighting => 20, graffiti => 8, parking => 4 },
-  "Galway"     => { drainage => 30, potholes => 28, litter => 15, lighting => 18, graffiti => 6, parking => 3 },
-  "Limerick"   => { potholes => 25, litter => 22, lighting => 20, drainage => 20, graffiti => 8, parking => 5 },
-  "Waterford"  => { potholes => 30, drainage => 25, litter => 20, lighting => 18, graffiti => 5, parking => 2 },
-  "Kildare"    => { potholes => 32, lighting => 20, drainage => 20, litter => 18, graffiti => 6, parking => 4 },
-  "Meath"      => { potholes => 35, drainage => 25, litter => 15, lighting => 15, graffiti => 5, parking => 5 },
-  "Wicklow"    => { drainage => 30, potholes => 30, litter => 15, lighting => 15, graffiti => 7, parking => 3 },
-  "Wexford"    => { drainage => 30, potholes => 28, litter => 18, lighting => 15, graffiti => 6, parking => 3 },
-  "Tipperary"  => { potholes => 35, drainage => 28, litter => 15, lighting => 14, graffiti => 5, parking => 3 },
-  "Donegal"    => { drainage => 35, potholes => 30, litter => 15, lighting => 12, graffiti => 5, parking => 3 },
-  "Mayo"       => { drainage => 38, potholes => 28, litter => 14, lighting => 12, graffiti => 5, parking => 3 },
-  "Kerry"      => { drainage => 32, potholes => 28, litter => 18, lighting => 14, graffiti => 5, parking => 3 },
-  "Clare"      => { drainage => 32, potholes => 30, litter => 16, lighting => 14, graffiti => 5, parking => 3 },
-  "Louth"      => { potholes => 28, lighting => 22, litter => 20, drainage => 18, graffiti => 8, parking => 4 },
-  "Kilkenny"   => { potholes => 30, drainage => 28, litter => 18, lighting => 16, graffiti => 5, parking => 3 },
-  "Laois"      => { potholes => 32, drainage => 30, litter => 16, lighting => 14, graffiti => 5, parking => 3 },
-  "Offaly"     => { potholes => 32, drainage => 30, litter => 16, lighting => 14, graffiti => 5, parking => 3 },
-  "Westmeath"  => { potholes => 30, drainage => 28, litter => 18, lighting => 16, graffiti => 5, parking => 3 },
-  "Roscommon"  => { drainage => 35, potholes => 30, litter => 14, lighting => 13, graffiti => 5, parking => 3 },
-  "Monaghan"   => { potholes => 32, drainage => 30, litter => 16, lighting => 14, graffiti => 5, parking => 3 },
-  "Cavan"      => { drainage => 33, potholes => 30, litter => 16, lighting => 13, graffiti => 5, parking => 3 },
-  "Sligo"      => { drainage => 32, potholes => 28, litter => 18, lighting => 14, graffiti => 5, parking => 3 },
-  "Leitrim"    => { drainage => 38, potholes => 28, litter => 14, lighting => 12, graffiti => 5, parking => 3 },
-  "Longford"   => { potholes => 32, drainage => 30, litter => 16, lighting => 14, graffiti => 5, parking => 3 },
-  "Carlow"     => { potholes => 32, drainage => 28, litter => 18, lighting => 14, graffiti => 5, parking => 3 },
-}.freeze
+  COUNTY_DISTRIBUTIONS = {
+    "Dublin"     => { potholes => 30, lighting => 25, litter => 20, drainage => 15, graffiti => 7, parking => 3 },
+    "Cork"       => { potholes => 28, drainage => 22, litter => 18, lighting => 20, graffiti => 8, parking => 4 },
+    "Galway"     => { drainage => 30, potholes => 28, litter => 15, lighting => 18, graffiti => 6, parking => 3 },
+    "Limerick"   => { potholes => 25, litter => 22, lighting => 20, drainage => 20, graffiti => 8, parking => 5 },
+    "Waterford"  => { potholes => 30, drainage => 25, litter => 20, lighting => 18, graffiti => 5, parking => 2 },
+    "Kildare"    => { potholes => 32, lighting => 20, drainage => 20, litter => 18, graffiti => 6, parking => 4 },
+    "Meath"      => { potholes => 35, drainage => 25, litter => 15, lighting => 15, graffiti => 5, parking => 5 },
+    "Wicklow"    => { drainage => 30, potholes => 30, litter => 15, lighting => 15, graffiti => 7, parking => 3 },
+    "Wexford"    => { drainage => 30, potholes => 28, litter => 18, lighting => 15, graffiti => 6, parking => 3 },
+    "Tipperary"  => { potholes => 35, drainage => 28, litter => 15, lighting => 14, graffiti => 5, parking => 3 },
+    "Donegal"    => { drainage => 35, potholes => 30, litter => 15, lighting => 12, graffiti => 5, parking => 3 },
+    "Mayo"       => { drainage => 38, potholes => 28, litter => 14, lighting => 12, graffiti => 5, parking => 3 },
+    "Kerry"      => { drainage => 32, potholes => 28, litter => 18, lighting => 14, graffiti => 5, parking => 3 },
+    "Clare"      => { drainage => 32, potholes => 30, litter => 16, lighting => 14, graffiti => 5, parking => 3 },
+    "Louth"      => { potholes => 28, lighting => 22, litter => 20, drainage => 18, graffiti => 8, parking => 4 },
+    "Kilkenny"   => { potholes => 30, drainage => 28, litter => 18, lighting => 16, graffiti => 5, parking => 3 },
+    "Laois"      => { potholes => 32, drainage => 30, litter => 16, lighting => 14, graffiti => 5, parking => 3 },
+    "Offaly"     => { potholes => 32, drainage => 30, litter => 16, lighting => 14, graffiti => 5, parking => 3 },
+    "Westmeath"  => { potholes => 30, drainage => 28, litter => 18, lighting => 16, graffiti => 5, parking => 3 },
+    "Roscommon"  => { drainage => 35, potholes => 30, litter => 14, lighting => 13, graffiti => 5, parking => 3 },
+    "Monaghan"   => { potholes => 32, drainage => 30, litter => 16, lighting => 14, graffiti => 5, parking => 3 },
+    "Cavan"      => { drainage => 33, potholes => 30, litter => 16, lighting => 13, graffiti => 5, parking => 3 },
+    "Sligo"      => { drainage => 32, potholes => 28, litter => 18, lighting => 14, graffiti => 5, parking => 3 },
+    "Leitrim"    => { drainage => 38, potholes => 28, litter => 14, lighting => 12, graffiti => 5, parking => 3 },
+    "Longford"   => { potholes => 32, drainage => 30, litter => 16, lighting => 14, graffiti => 5, parking => 3 },
+    "Carlow"     => { potholes => 32, drainage => 28, litter => 18, lighting => 14, graffiti => 5, parking => 3 },
+  }.freeze
 
 # Volume per county (roughly proportional to population)
-COUNTY_VOLUMES = {
-  "Dublin" => 1800, "Cork" => 950, "Galway" => 580, "Limerick" => 480,
-  "Waterford" => 320, "Kildare" => 420, "Meath" => 380, "Wicklow" => 310,
-  "Wexford" => 280, "Tipperary" => 260, "Donegal" => 250, "Mayo" => 240,
-  "Kerry" => 230, "Clare" => 210, "Louth" => 200, "Kilkenny" => 190,
-  "Laois" => 160, "Offaly" => 155, "Westmeath" => 170, "Roscommon" => 140,
-  "Monaghan" => 130, "Cavan" => 140, "Sligo" => 145, "Leitrim" => 100,
-  "Longford" => 110, "Carlow" => 140,
-}.freeze
+  COUNTY_VOLUMES = {
+    "Dublin" => 1800, "Cork" => 950, "Galway" => 580, "Limerick" => 480,
+    "Waterford" => 320, "Kildare" => 420, "Meath" => 380, "Wicklow" => 310,
+    "Wexford" => 280, "Tipperary" => 260, "Donegal" => 250, "Mayo" => 240,
+    "Kerry" => 230, "Clare" => 210, "Louth" => 200, "Kilkenny" => 190,
+    "Laois" => 160, "Offaly" => 155, "Westmeath" => 170, "Roscommon" => 140,
+    "Monaghan" => 130, "Cavan" => 140, "Sligo" => 145, "Leitrim" => 100,
+    "Longford" => 110, "Carlow" => 140,
+  }.freeze
 
-lookups_to_insert = []
-six_months_ago = 180.days.ago
+  lookups_to_insert = []
+  six_months_ago = 180.days.ago
 
-COUNTY_DISTRIBUTIONS.each do |county, weights|
-  volume = COUNTY_VOLUMES[county] || 150
-  total_weight = weights.values.sum.to_f
+  COUNTY_DISTRIBUTIONS.each do |county, weights|
+    volume = COUNTY_VOLUMES[county] || 150
+    total_weight = weights.values.sum.to_f
 
-  volume.times do
-    # Weighted random category selection
-    r = rand * total_weight
-    cumulative = 0
-    chosen_id = weights.keys.last
-    weights.each do |cat_id, w|
-      cumulative += w
-      if r <= cumulative
-        chosen_id = cat_id
-        break
+    volume.times do
+      # Weighted random category selection
+      r = rand * total_weight
+      cumulative = 0
+      chosen_id = weights.keys.last
+      weights.each do |cat_id, w|
+        cumulative += w
+        if r <= cumulative
+          chosen_id = cat_id
+          break
+        end
       end
+
+      next unless chosen_id
+
+      # Random timestamp in last 6 months, more recent = more likely
+      days_ago = (rand ** 0.7 * 180).to_i
+      timestamp = six_months_ago + (180 - days_ago).days + rand(86400).seconds
+
+      lookups_to_insert << {
+        county: county,
+        problem_category_id: chosen_id,
+        created_at: timestamp,
+        updated_at: timestamp
+      }
     end
-
-    next unless chosen_id
-
-    # Random timestamp in last 6 months, more recent = more likely
-    days_ago = (rand ** 0.7 * 180).to_i
-    timestamp = six_months_ago + (180 - days_ago).days + rand(86400).seconds
-
-    lookups_to_insert << {
-      county: county,
-      problem_category_id: chosen_id,
-      created_at: timestamp,
-      updated_at: timestamp
-    }
   end
-end
 
-Lookup.insert_all(lookups_to_insert)
+  Lookup.insert_all(lookups_to_insert)
 
-puts "✓ Seeded #{Lookup.count} anonymous lookup records across #{Lookup.distinct.count(:county)} counties"
+  puts "✓ Seeded #{Lookup.count} anonymous lookup records across #{Lookup.distinct.count(:county)} counties"
 end

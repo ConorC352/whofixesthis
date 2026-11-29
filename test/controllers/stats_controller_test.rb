@@ -61,7 +61,7 @@ class StatsControllerTest < ActionDispatch::IntegrationTest
 
     national_series = JSON.parse(response.body.match(/var nationalSeries\s*=\s*([^;]+);/)[1])
     national_potholes = national_series.find { |series| series["name"] == "Pothole & Road Damage" }
-    assert_equal 1, national_potholes["data"].sum { |point| point["y"] }
+    assert_equal(1, national_potholes["data"].sum { |point| point["y"] })
 
     selector_values = response.body.scan(/<option value="([^"]+)">/).flatten
     assert_not_includes selector_values, Lookup::NATIONAL_COUNTY
@@ -105,15 +105,15 @@ class StatsControllerTest < ActionDispatch::IntegrationTest
     assert_equal ["Cork", "Dublin"], selector_values[1, 2]
     assert_equal (StatsController::COUNTIES_ORDERED - ["Cork", "Dublin"]).sort, selector_values[3..].sort
     assert_equal StatsController::COUNTIES_ORDERED.sort, county_series.keys.sort
-    assert_equal 0, county_series["Galway"].sum { |series| series["data"].sum { |point| point["y"] } }
+    assert_equal(0, county_series["Galway"].sum { |series| series["data"].sum { |point| point["y"] } })
 
     assert_equal "Pothole & Road Damage", county_series["Cork"].first["name"]
     cork_potholes = county_series["Cork"].find { |series| series["name"] == "Pothole & Road Damage" }
-    assert_equal 2, cork_potholes["data"].sum { |point| point["y"] }
+    assert_equal(2, cork_potholes["data"].sum { |point| point["y"] })
 
     national_series = JSON.parse(response.body.match(/var nationalSeries\s*=\s*([^;]+);/)[1])
     national_potholes = national_series.find { |series| series["name"] == "Pothole & Road Damage" }
-    assert_equal 3, national_potholes["data"].sum { |point| point["y"] }
+    assert_equal(3, national_potholes["data"].sum { |point| point["y"] })
     national_totals = national_series.map { |series| series["data"].sum { |point| point["y"] } }
     assert_equal national_totals.sort.reverse, national_totals
     assert_equal "Pothole & Road Damage", national_series.first["name"]

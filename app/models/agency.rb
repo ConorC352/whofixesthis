@@ -40,6 +40,7 @@ class Agency < ApplicationRecord
 
   def verification_state
     return :unknown if last_verified_at.blank?
+
     last_verified_at < VERIFICATION_STALE_AFTER.ago ? :stale : :fresh
   end
 

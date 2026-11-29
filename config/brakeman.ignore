@@ -1,0 +1,18 @@
+{
+  "ignored_warnings": [
+    {
+      "fingerprint": "a575f0910d8b42a6098dcf573a46ed963dc185998d7a4bbe61136018e6fee614",
+      "note": "Admin-only website field; URL is admin-edited and reviewed."
+    },
+    {
+      "fingerprint": "b2ef9ca037e09c20a8a7b7aec14bd62b16fb830e3723adf3b6936529ed347bde",
+      "note": "Ruby upgrade is tracked separately from application code."
+    },
+    {
+      "fingerprint": "d84924377155b41e094acae7404ec2e521629d86f97b0ff628e3d1b263f8101c",
+      "note": "Rails upgrade is tracked separately from application code."
+    }
+  ],
+  "updated": "2026-11-29 00:00:00 +0000",
+  "brakeman_version": "8.1.1"
+}

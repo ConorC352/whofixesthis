@@ -9,7 +9,7 @@ class AgencyLinkCheckerTest < ActiveSupport::TestCase
   end
 
   test "a 200 response is ok" do
-    checker = AgencyLinkChecker.new(requester: ->(uri, method:) { FakeResponse.new("200", {}) })
+    checker = AgencyLinkChecker.new(requester: ->(_uri, **) { FakeResponse.new("200", {}) })
 
     result = checker.call("https://example.com/contact")
 
@@ -19,7 +19,7 @@ class AgencyLinkCheckerTest < ActiveSupport::TestCase
 
   test "404 and 500 responses are broken" do
     ["404", "500"].each do |code|
-      checker = AgencyLinkChecker.new(requester: ->(uri, method:) { FakeResponse.new(code, {}) })
+      checker = AgencyLinkChecker.new(requester: ->(_uri, **) { FakeResponse.new(code, {}) })
 
       result = checker.call("https://example.com/contact")
 
@@ -33,7 +33,7 @@ class AgencyLinkCheckerTest < ActiveSupport::TestCase
       FakeResponse.new("301", { "location" => "/new-contact" }),
       FakeResponse.new("200", {})
     ]
-    checker = AgencyLinkChecker.new(requester: ->(uri, method:) { responses.shift })
+    checker = AgencyLinkChecker.new(requester: ->(_uri, **) { responses.shift })
 
     result = checker.call("https://www.example.com/contact")
 
@@ -43,7 +43,7 @@ class AgencyLinkCheckerTest < ActiveSupport::TestCase
 
   test "a cross-site redirect needs attention" do
     response = FakeResponse.new("302", { "location" => "https://other.example/contact" })
-    checker = AgencyLinkChecker.new(requester: ->(uri, method:) { response })
+    checker = AgencyLinkChecker.new(requester: ->(_uri, **) { response })
 
     result = checker.call("https://example.com/contact")
 
@@ -52,7 +52,7 @@ class AgencyLinkCheckerTest < ActiveSupport::TestCase
   end
 
   test "network errors become errors" do
-    checker = AgencyLinkChecker.new(requester: ->(uri, method:) { raise Timeout::Error, "execution expired" })
+    checker = AgencyLinkChecker.new(requester: ->(_uri, **) { raise Timeout::Error, "execution expired" })
 
     result = checker.call("https://example.com/contact")
 
@@ -62,7 +62,7 @@ class AgencyLinkCheckerTest < ActiveSupport::TestCase
 
   test "default requester configures HTTPS correctly" do
     http = Struct.new(:use_ssl, :open_timeout, :read_timeout) do
-      def request(request)
+      def request(_request)
         FakeResponse.new("200", {})
       end
     end.new
@@ -87,7 +87,7 @@ class AgencyLinkCheckerTest < ActiveSupport::TestCase
   end
 
   test "blank urls are skipped" do
-    checker = AgencyLinkChecker.new(requester: ->(uri, method:) { flunk("should not request") })
+    checker = AgencyLinkChecker.new(requester: ->(_uri, **) { flunk("should not request") })
 
     result = checker.call("")
 

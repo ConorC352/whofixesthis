@@ -318,7 +318,7 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "county browse reveals categories once a council is chosen" do
-    city = Council.create!(name: "Galway City Council", county: "Galway", website: "https://www.galwaycity.ie")
+    Council.create!(name: "Galway City Council", county: "Galway", website: "https://www.galwaycity.ie")
     county = Council.create!(name: "Galway County Council", county: "Galway", website: "https://www.galway.ie")
 
     get browse_path, params: { browse: "county", county: "Galway", council_id: county.id }
@@ -363,7 +363,7 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "county browse is preserved in category and back links" do
-    city = Council.create!(name: "Galway City Council", county: "Galway", website: "https://www.galwaycity.ie")
+    Council.create!(name: "Galway City Council", county: "Galway", website: "https://www.galwaycity.ie")
     county = Council.create!(name: "Galway County Council", county: "Galway", website: "https://www.galway.ie")
 
     get browse_path, params: { browse: "county", county: "Galway", council_id: county.id }
@@ -533,7 +533,7 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Dublin", Lookup.last.county
     assert_select "p", text: "Handled nationally - no Eircode needed"
     assert_select "a[href=?]", root_path do |link|
-      assert_no_match /\(Dublin\)/, link.text
+      assert_no_match(/\(Dublin\)/, link.text)
     end
   end
 
