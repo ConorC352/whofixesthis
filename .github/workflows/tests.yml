@@ -51,8 +51,10 @@ jobs:
       - run: bin/rails db:prepare
       - name: Run bin/rails test
         run: |
+          set +e
           bin/rails test > test-output.log 2>&1
           status=$?
+          set -e
           cat test-output.log
           cat test-output.log >> "$GITHUB_STEP_SUMMARY"
           if [ "$status" -ne 0 ]; then
