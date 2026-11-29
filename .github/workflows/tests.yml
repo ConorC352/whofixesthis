@@ -49,4 +49,10 @@ jobs:
       - run: npm run build
       - run: npm run build:css
       - run: bin/rails db:prepare
-      - run: bin/rails test
+      - name: Run bin/rails test
+        run: |
+          bin/rails test > test-output.log 2>&1
+          status=$?
+          cat test-output.log
+          cat test-output.log >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
