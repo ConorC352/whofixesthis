@@ -55,4 +55,7 @@ jobs:
           status=$?
           cat test-output.log
           cat test-output.log >> "$GITHUB_STEP_SUMMARY"
+          if [ "$status" -ne 0 ]; then
+            awk '/^[[:space:]]*[0-9]+\) (Failure|Error):/ { capture=1 } /^Finished in / { capture=0 } capture { print }' test-output.log | while IFS= read -r line; do echo "::error::$line"; done
+          fi
           exit "$status"
