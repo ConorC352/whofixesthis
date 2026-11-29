@@ -84,9 +84,8 @@ In production this runs weekly from cron. Results and ignored issues are visible
 
 ## Deployment notes
 
-Longer notes are in the repo:
+More detail is in the repo:
 
-- `QUICKSTART.md`
 - `DEPLOYMENT.md`
 - `CONTACT_VERIFICATION.md`
 - `PROPOSED_FEATURES.md`

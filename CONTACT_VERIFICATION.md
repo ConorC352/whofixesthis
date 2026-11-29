@@ -94,10 +94,6 @@ The rake task is defined in `lib/tasks/link_checks.rake` and calls `AgencyLinkCh
 
 Do not mark an agency verified just because the automated link check passed. The link check only confirms the URL responds; it does not confirm that the details are correct.
 
-## AI suggestions
-
-AI could be used later to suggest a replacement URL from the source page, but it should remain a suggestion requiring admin review. Automatic replacement is not recommended because pages can be JavaScript-heavy, ambiguous, or wrong.
-
 ## Automated tests
 
 ```bash
@@ -125,4 +121,4 @@ Relevant tests:
 
 The link-check fields were added by migration `20261125000001_add_link_check_fields_to_agencies.rb`. Production needs `rails db:migrate` before `links:check` is run.
 
-A weekly cron job can be added later. It has not been scheduled yet.
+The weekly cron job is described in `DEPLOYMENT.md`.

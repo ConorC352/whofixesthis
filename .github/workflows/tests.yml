@@ -10,14 +10,14 @@ jobs:
 
     env:
       RAILS_ENV: test
-      DATABASE_URL: postgres://postgres:postgres@localhost:5432/whofixesthis_test
+      DATABASE_URL: postgres://postgres@localhost:5432/whofixesthis_test
       SECRET_KEY_BASE_DUMMY: 1
 
     services:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_PASSWORD: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
         ports:
           - 5432:5432
         options: >-
