@@ -1,205 +1,104 @@
 # WhoFixesThis.ie
 
-A Rails 8 MVP application for helping Irish citizens find the right agency or council to report public issues.
+A small Rails app that helps people in Ireland find the right council department or national agency to report a local issue.
 
-## ⚠️ Important: Rails 8 Compatibility
+Live site: https://www.whofixesthis.ie/
 
-This application has been fully updated for Rails 8. All deprecated configuration has been removed.
+It is free and non-profit. This repo contains the app code and sample data only. No production database, logs, credentials or personal data are included.
 
-## Features
+## What it does
 
-- **Problem Categories**: Drainage issues, potholes, graffiti, litter, street lighting, parking & traffic
-- **Irish Councils**: 12 local councils integrated
-- **Agency Directory**: 8+ agencies with contact information
-- **Admin Panel**: Password-protected administration interface
-- **Responsive Design**: Built with Tailwind CSS for mobile-first design
-- **Interactive Components**: Stimulus JS controllers for user interactions
+- Guided finder for local issues, from potholes and illegal dumping to power outages and rail faults
+- Council and national agency contacts, with phone, website, email and social links where available
+- Ready-made email drafts for categories with an email contact
+- Issue Trends based on anonymous lookups: category and county only, no Eircode stored
+- Weekly automated link checks so contact links stay accurate and working
+- Admin area for maintaining councils, agencies, categories, mappings and link reports
 
-## Requirements
+National-only categories skip the location step. If a location is already present in the URL, it is used only to record an anonymous lookup at county level.
 
+## Stack
+
+- Rails 8
 - Ruby 3.3.4
-- Node.js 18+ (for npm)
-- PostgreSQL 13+
+- PostgreSQL
+- Tailwind CSS
+- esbuild
+- Turbo and Stimulus
 
-## 🚀 Quick Start
+## Run locally
 
-```bash
-cd /code/rails/who_fixes_this
-git pull origin main
-./bin/dev
-```
-
-Then open: **http://localhost:3000**
-
-## Setup
-
-### 1. Install Dependencies
+You need Ruby 3.3.4, Node.js 18+, npm and PostgreSQL.
 
 ```bash
-./bin/setup
-```
-
-This will:
-- Install Ruby gems
-- Install npm packages
-- Create and seed the database
-
-### 2. Environment Configuration
-
-Copy `.env.example` to `.env.local` and update if needed:
-
-```bash
-cp .env.example .env.local
-```
-
-Default admin password is `admin123`. Change via environment variable:
-
-```bash
-export ADMIN_PASSWORD="your-secure-password"
-```
-
-### 3. Development Server
-
-Run the development server with:
-
-```bash
-./bin/dev
-```
-
-This starts:
-- Rails server on `http://localhost:3000`
-- Tailwind CSS watcher
-- esbuild JavaScript bundler
-
-### 4. Manual Setup (if needed)
-
-```bash
-# Install dependencies
 bundle install
 npm install
-
-# Create database and load schema
-bin/rails db:create
-bin/rails db:migrate
+bin/rails db:prepare
 bin/rails db:seed
-
-# Start server
-bin/rails server
+./bin/dev
 ```
 
-## Project Structure
+Then open http://localhost:3000.
 
-```
-app/
-├── models/              # 5 database models
-├── controllers/         # 6 controllers
-├── views/              # 11+ views with Tailwind CSS
-├── javascript/
-│   ├── controllers/    # 6 Stimulus JS controllers
-│   └── application.js
-├── assets/stylesheets/ # Tailwind CSS configuration
-└── helpers/
-
-config/
-├── routes.rb           # Route definitions
-├── database.yml        # Database configuration
-├── environments/       # Dev/test/prod configs
-└── initializers/       # App configuration
-
-db/
-├── migrate/            # 5 migrations
-└── seeds.rb           # Seed data (6 categories, 12 councils, 8 agencies)
-```
-
-## Models
-
-1. **ProblemCategory** - Issue types (drainage, roads, graffiti, etc.)
-2. **Council** - Irish local councils
-3. **Agency** - Organizations that handle specific issues
-4. **ContactChannel** - Multiple contact methods per agency
-5. **AgencyCategoryMapping** - Connects agencies to problem categories
-
-## Controllers
-
-1. **ProblemsController** - Public interface for browsing issues and agencies
-2. **Admin::ApplicationController** - Base admin controller with authentication
-3. **Admin::DashboardController** - Admin panel statistics
-4. **Admin::CategoriesController** - Manage problem categories
-5. **Admin::AgenciesController** - Manage agencies
-6. **Admin::SessionsController** - Admin login/logout
-
-## Stimulus JS Controllers
-
-1. **category_selector** - Select problem categories
-2. **agency_card** - Display and interact with agency information
-3. **fade_in** - Smooth fade-in animations
-4. **modal** - Modal dialog functionality
-5. **form_validator** - Client-side form validation
-6. **copy_to_clipboard** - Copy text to clipboard functionality
-
-## Admin Access
-
-Navigate to `http://localhost:3000/admin/login`
-
-Default credentials:
-- Password: `admin123`
-
-## Database
-
-### Sample Data Included
-
-- 6 problem categories
-- 12 Irish councils
-- 8 pre-configured agencies with mappings
-
-### Reset Database
+If you prefer the setup script:
 
 ```bash
-bin/rails db:reset
-```
-
-## Deployment
-
-### Ubuntu/Linux
-
-1. Install dependencies:
-```bash
-sudo apt-get update
-sudo apt-get install build-essential git ruby postgresql nodejs
-```
-
-2. Clone and setup:
-```bash
-git clone <repository>
-cd whofixesthis
 ./bin/setup
 ```
 
-3. Create system service (systemd):
+Copy `.env.example` to `.env.local` if you need to override anything. Local development uses a demo admin password if `ADMIN_PASSWORD` is unset. Set a strong value in any shared or production environment.
+
+Admin login: http://localhost:3000/admin/login
+
+## Tests
+
 ```bash
-sudo systemctl restart puma
+bin/rails test
 ```
 
-4. Configure web server (nginx/apache):
-See deployment guides for Rails 8
+The test suite covers the guided flow, national-only categories, stats, admin agency search, contact reports and link checking.
 
-## Production Checklist
+## Link checks
 
-- [ ] Update admin password
-- [ ] Set `RAILS_ENV=production`
-- [ ] Configure PostgreSQL credentials
-- [ ] Enable SSL/TLS
-- [ ] Set up error tracking (Sentry, etc.)
-- [ ] Configure backups
-- [ ] Set up monitoring
+Check all tracked agency links manually with:
 
-## Development Notes
+```bash
+RAILS_ENV=production bin/rails links:check
+```
 
-- CSS is compiled separately from JavaScript (Tailwind CSS)
-- Stimulus JS provides interactive components without heavy frameworks
-- Database uses PostgreSQL for reliability and scalability
-- Seed data includes real Irish councils and agencies
+In production this runs weekly from cron. Results and ignored issues are visible in the admin area.
 
-## License
+## Project layout
 
-MIT
+- `app/controllers/problems_controller.rb`: public guided flow and results
+- `app/controllers/stats_controller.rb`: national and county lookup stats
+- `app/models/agency.rb`: agencies, national flag, verification and search
+- `app/models/problem_category.rb`: issue categories and national-only logic
+- `app/models/lookup.rb`: anonymous lookup records
+- `app/views/problems/`: guided flow and contact result pages
+- `app/views/stats/`: Issue Trends pages
+- `app/javascript/controllers/`: Stimulus controllers
+- `lib/tasks/link_checks.rake`: weekly link check task
+- `db/seeds.rb`: sample councils, categories and agencies
+- `test/`: controller, model, service and SEO tests
+
+## Deployment notes
+
+Longer notes are in the repo:
+
+- `QUICKSTART.md`
+- `DEPLOYMENT.md`
+- `CONTACT_VERIFICATION.md`
+- `PROPOSED_FEATURES.md`
+
+## Contributing
+
+See `CONTRIBUTING.md`. Keep changes small, run the tests, and include an official source URL when changing contact details.
+
+## Security
+
+Please do not open a public issue for security problems. See `SECURITY.md`.
+
+## Licence
+
+MIT. See `LICENSE`.
