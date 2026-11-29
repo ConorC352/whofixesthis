@@ -92,7 +92,7 @@ More detail is in the repo:
 
 ## Contributing
 
-See `CONTRIBUTING.md`. Keep changes small, run the tests, and include an official source URL when changing contact details.
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and pull request notes. Keep changes small, run the tests, and include an official source URL when changing contact details.
 
 ## Security
 
