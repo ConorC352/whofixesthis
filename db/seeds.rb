@@ -36,7 +36,7 @@ categories = [
   },
   {
     name: "Graffiti & Vandalism",
-    description: "Removal of graffiti and repair of vandalized public property",
+    description: "Removal of graffiti and repair of vandalised public property",
     email_template: "Subject: Graffiti / Vandalism Report — [LOCATION], [EIRCODE]\n\nDear [AGENCY],\n\nI am writing to report graffiti / vandalism at the following location:\n\n  Location:   [SPECIFIC WALL, BRIDGE, OR STRUCTURE]\n  Eircode:    [EIRCODE]\n  Date seen:  [DATE]\n  Description: [e.g. Graffiti on railway bridge wall, approximately 3 metres wide / damaged bus shelter]\n\nI would be grateful if this could be removed / repaired in a timely manner to maintain the appearance of the area.\n\nPlease confirm receipt of this report.\n\nYours sincerely,\n[YOUR NAME]\n[YOUR PHONE NUMBER]\n[YOUR EMAIL]"
   },
   {

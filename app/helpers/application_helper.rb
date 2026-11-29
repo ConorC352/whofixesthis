@@ -3,7 +3,7 @@ require "uri"
 module ApplicationHelper
   include HeroiconHelper
 
-  # Irish tricolor flag SVG (green, white, orange)
+  # Irish tricolour flag SVG (green, white, orange)
   def irish_flag_icon(css_class: "w-5 h-4 inline-block rounded-sm")
     content_tag(:svg, xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 30 20",
                 class: css_class, "aria-label": "Ireland", role: "img") do
