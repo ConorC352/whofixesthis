@@ -94,6 +94,10 @@
   <% end %>
 
   <%# Agency cards %>
+  <% email_agencies = @agencies.select { |agency| agency.email.present? } %>
+  <% council_name = @selected_council&.name || @matched_county %>
+  <% drafts = email_agencies.map { |agency| email_draft_text(@category.email_template, agency: agency, eircode: @eircode, council_name: council_name) } %>
+  <% prefilled_links = email_agencies.each_with_index.to_h { |agency, index| [agency.id, @category.email_template.present? ? prefilled_email_link(agency, drafts[index]) : nil] } %>
   <% if @agencies.any? %>
     <div class="space-y-4">
       <% @agencies.each do |agency| %>
@@ -173,18 +177,21 @@
           </div>
 
           <div class="flex flex-col sm:flex-row gap-3">
-            <a href="tel:<%= agency.phone %>" class="w-full sm:w-auto justify-center bg-irish hover:bg-irish-dark hover:text-irish-light text-white px-5 py-3 sm:py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
-              <%= heroicon "phone", variant: :solid, options: { class: "w-4 h-4" } %>
-              Call
-            </a>
+            <% if agency.phone.present? %>
+              <a href="tel:<%= agency.phone %>" class="w-full sm:w-auto min-h-11 justify-center bg-irish hover:bg-irish-dark hover:text-irish-light text-white px-5 py-3 sm:py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
+                <%= heroicon "phone", variant: :solid, options: { class: "w-4 h-4" } %>
+                Call
+              </a>
+            <% end %>
             <% if agency.email.present? %>
-              <a href="mailto:<%= agency.email %>" class="w-full sm:w-auto justify-center bg-irish hover:bg-irish-dark hover:text-irish-light text-white px-5 py-3 sm:py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
+              <% email_href = prefilled_links[agency.id] || "mailto:#{agency.email}" %>
+              <a href="<%= email_href %>" class="w-full sm:w-auto min-h-11 justify-center bg-irish hover:bg-irish-dark hover:text-irish-light text-white px-5 py-3 sm:py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
                 <%= heroicon "envelope", variant: :solid, options: { class: "w-4 h-4" } %>
                 Email
               </a>
             <% end %>
             <% if agency.website.present? %>
-              <a href="<%= agency.website %>" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto justify-center bg-gray-100 hover:bg-gray-200 text-gray-700 px-5 py-3 sm:py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
+              <a href="<%= agency.website %>" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto min-h-11 justify-center bg-gray-100 hover:bg-gray-200 text-gray-700 px-5 py-3 sm:py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
                 <%= heroicon "globe-alt", variant: :outline, options: { class: "w-4 h-4" } %>
                 Website
               </a>
@@ -215,10 +222,7 @@
   <% end %>
 
   <%# Email drafts %>
-  <% email_agencies = @agencies.select { |agency| agency.email.present? } %>
   <% if email_agencies.any? && @category.email_template.present? %>
-    <% council_name = @selected_council&.name || @matched_county %>
-    <% drafts = email_agencies.map { |agency| email_draft_text(@category.email_template, agency: agency, eircode: @eircode, council_name: council_name) } %>
     <div class="bg-white rounded-2xl shadow-md p-6 mt-6 border-t-4 border-irish" data-controller="email-draft">
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center gap-2">
@@ -230,7 +234,7 @@
                 data-action="click->email-draft#copy"
                 class="flex items-center gap-2 bg-white border border-irish text-irish hover:bg-irish-lighter px-4 py-2 rounded-lg text-sm font-semibold transition-colors">
           <%= heroicon "clipboard-document", variant: :outline, options: { class: "w-4 h-4" } %>
-          Copy to Clipboard
+          <span data-email-draft-target="copyLabel" aria-live="polite">Copy to Clipboard</span>
         </button>
       </div>
       <p class="text-gray-500 text-sm mb-4">
