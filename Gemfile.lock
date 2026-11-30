@@ -101,6 +101,9 @@ GEM
     heroicon-rails (0.2.9)
       activesupport (>= 7.0.8)
       nokogiri (>= 1.14.3)
+    honeybadger (6.10.2)
+      logger
+      ostruct
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
     importmap-rails (2.2.3)
@@ -287,6 +290,7 @@ DEPENDENCIES
   cssbundling-rails
   debug
   heroicon-rails
+  honeybadger
   importmap-rails
   jsbundling-rails
   json (< 3)

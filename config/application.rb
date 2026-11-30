@@ -11,6 +11,8 @@ module Whofixesthis
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.0
 
+    config.filter_parameters += [:eircode]
+
     # Configuration for the application, engines, and railties goes here.
     #
     # These settings can be overridden in specific environments using the files

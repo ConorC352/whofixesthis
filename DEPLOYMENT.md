@@ -19,6 +19,7 @@ Production secrets live in `/etc/whofixesthis.env`:
 - `SECRET_KEY_BASE`
 - `DATABASE_URL`
 - `ADMIN_PASSWORD`
+- `HONEYBADGER_API_KEY` (error alerts; omit to disable reporting)
 
 That file is never committed.
 
