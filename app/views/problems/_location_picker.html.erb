@@ -1,3 +1,4 @@
+
 <div class="mb-6 mt-5">
   <button type="button"
           hidden
@@ -7,6 +8,8 @@
     <%= heroicon "map-pin", variant: :solid, options: { class: "w-5 h-5" } %>
     <span data-location-picker-target="label">Use my location</span>
   </button>
+
+  <p class="mt-2 text-sm" role="status" aria-live="polite" data-location-picker-target="status"></p>
 
   <div class="relative my-8" aria-hidden="true">
     <div class="absolute inset-0 flex items-center">
