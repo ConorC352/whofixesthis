@@ -3,6 +3,84 @@ require "uri"
 module ApplicationHelper
   include HeroiconHelper
 
+  PROBLEM_CATEGORY_ICONS = {
+    "Electricity Outage/Fault" => "bolt",
+    "Water Supply Issues" => "beaker",
+    "Pothole & Road Damage" => :pothole,
+    "Drainage Issues" => "funnel",
+    "Street Lighting" => "light-bulb",
+    "Litter & Illegal Dumping" => "trash",
+    "Graffiti & Vandalism" => "paint-brush",
+    "Parking & Traffic" => "truck",
+    "Gas Leak & Gas Network Fault" => "fire",
+    "National Road & Motorway Defect" => :motorway,
+    "Rail & Level Crossing Fault" => :rail,
+    "Flood Defence & Arterial Drainage" => :flood_defence,
+    "Serious Environmental Pollution" => "globe-europe-africa"
+  }.freeze
+
+  def problem_category_icon(name, css_class: "w-5 h-5")
+    icon = PROBLEM_CATEGORY_ICONS.fetch(name, "question-mark-circle")
+    return flood_defence_icon(css_class: css_class) if icon == :flood_defence
+    return rail_icon(css_class: css_class) if icon == :rail
+    return motorway_icon(css_class: css_class) if icon == :motorway
+    return pothole_icon(css_class: css_class) if icon == :pothole
+
+    heroicon icon, type: :outline, class: css_class
+  end
+
+  def flood_defence_icon(css_class: "w-5 h-5")
+    content_tag(:svg, xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 24 24",
+                fill: "none", stroke: "currentColor", "stroke-width": 1.5,
+                "stroke-linecap": "round", "stroke-linejoin": "round",
+                class: css_class, "aria-hidden": "true") do
+      safe_join([
+        tag.path(d: "M12 3 5.25 5.7v5.55c0 4.35 2.8 8.1 6.75 9.45 3.95-1.35 6.75-5.1 6.75-9.45V5.7L12 3Z"),
+        tag.path(d: "M8.4 12.2c.6-.55 1.2-.55 1.8 0s1.2.55 1.8 0 1.2-.55 1.8 0 1.2.55 1.8 0"),
+        tag.path(d: "M8.4 15.4c.6-.55 1.2-.55 1.8 0s1.2.55 1.8 0 1.2-.55 1.8 0 1.2.55 1.8 0")
+      ])
+    end
+  end
+
+  def rail_icon(css_class: "w-5 h-5")
+    content_tag(:svg, xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 24 24",
+                fill: "none", stroke: "currentColor", "stroke-width": 1.5,
+                "stroke-linecap": "round", "stroke-linejoin": "round",
+                class: css_class, "aria-hidden": "true") do
+      safe_join([
+        tag.path(d: "M7.5 3.75h9A2.25 2.25 0 0 1 18.75 6v7.5a2.25 2.25 0 0 1-2.25 2.25h-9a2.25 2.25 0 0 1-2.25-2.25V6A2.25 2.25 0 0 1 7.5 3.75Z"),
+        tag.path(d: "M7.5 8.25h9v3.75h-9z"),
+        tag.circle(cx: 8.7, cy: 13.4, r: 0.7, fill: "currentColor", stroke: "none"),
+        tag.circle(cx: 15.3, cy: 13.4, r: 0.7, fill: "currentColor", stroke: "none"),
+        tag.path(d: "M8.25 15.75 6.75 19.5M15.75 15.75l1.5 3.75M4.5 19.5h15")
+      ])
+    end
+  end
+
+  def motorway_icon(css_class: "w-5 h-5")
+    content_tag(:svg, xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 24 24",
+                fill: "none", stroke: "currentColor", "stroke-width": 1.5,
+                "stroke-linecap": "round", "stroke-linejoin": "round",
+                class: css_class, "aria-hidden": "true") do
+      safe_join([
+        tag.path(d: "M9.5 3 6.5 21M14.5 3l3 18"),
+        tag.path(d: "M3.5 8.5h17M3.5 8.5v3M20.5 8.5v3")
+      ])
+    end
+  end
+
+  def pothole_icon(css_class: "w-5 h-5")
+    content_tag(:svg, xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 24 24",
+                fill: "none", stroke: "currentColor", "stroke-width": 1.5,
+                "stroke-linecap": "round", "stroke-linejoin": "round",
+                class: css_class, "aria-hidden": "true") do
+      safe_join([
+        tag.path(d: "M3 20 6.75 4.5h10.5L21 20Z"),
+        tag.path(d: "M12 4.5 10.75 8.5l2 1.75-1.25 2.75 1.5 1.5-.75 5")
+      ])
+    end
+  end
+
   # Irish tricolour flag SVG (green, white, orange)
   def irish_flag_icon(css_class: "w-5 h-4 inline-block rounded-sm")
     content_tag(:svg, xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 30 20",
