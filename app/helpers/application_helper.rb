@@ -75,8 +75,8 @@ module ApplicationHelper
                 "stroke-linecap": "round", "stroke-linejoin": "round",
                 class: css_class, "aria-hidden": "true") do
       safe_join([
-        tag.path(d: "M3 20 6.75 4.5h10.5L21 20Z"),
-        tag.path(d: "M12 4.5 10.75 8.5l2 1.75-1.25 2.75 1.5 1.5-.75 5")
+        tag.path(d: "M4 21 8 3M20 21 16 3"),
+        tag.path(d: "M12 3 10.5 7.5l2 1.5-1.5 3 2 1.5-1 4.5")
       ])
     end
   end

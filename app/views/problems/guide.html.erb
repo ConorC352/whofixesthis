@@ -9,9 +9,9 @@
       <div class="grid sm:grid-cols-2 gap-3">
         <% @categories.each do |category| %>
           <%= link_to root_path({ category_id: category.id }.merge(location_params)),
-                      class: "group flex items-center justify-between gap-4 border-2 border-irish rounded-xl px-5 py-4 hover:bg-irish-lighter hover:shadow-md transition-all" do %>
-            <span class="flex min-w-0 items-center gap-3">
-              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-irish-lighter text-irish group-hover:bg-white transition-colors" aria-hidden="true">
+                      class: "group flex items-start justify-between gap-4 border-2 border-irish rounded-xl px-5 py-4 hover:bg-irish-lighter hover:shadow-md transition-all" do %>
+            <span class="flex min-w-0 items-start gap-3">
+              <span class="-mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-irish-lighter text-irish group-hover:bg-white transition-colors" aria-hidden="true">
                 <%= problem_category_icon(category.name) %>
               </span>
               <span class="min-w-0">
@@ -19,7 +19,7 @@
                 <span class="block text-sm text-gray-500 mt-0.5"><%= category.description %></span>
               </span>
             </span>
-            <span class="text-irish text-xl group-hover:translate-x-1 transition-transform" aria-hidden="true">→</span>
+            <span class="self-center text-irish text-xl group-hover:translate-x-1 transition-transform" aria-hidden="true">→</span>
           <% end %>
         <% end %>
       </div>
