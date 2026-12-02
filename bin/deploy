@@ -1,13 +1,20 @@
 #!/bin/bash
 set -e
 
+export PATH="/opt/rubies/3.3.4/bin:$PATH"
+
+if [ -f /etc/whofixesthis.env ]; then
+  export $(cat /etc/whofixesthis.env | xargs)
+fi
+
 echo "🚀 Deploying WhoFixesThis.ie..."
 
 git fetch origin
 git pull --ff-only
 
 echo "📦 Installing dependencies..."
-bundle install --deployment
+bundle config set deployment true
+bundle install
 npm ci
 
 echo "🔨 Building assets..."
@@ -18,10 +25,8 @@ RAILS_ENV=production bin/rails assets:precompile
 echo "🗄️  Running migrations..."
 RAILS_ENV=production bin/rails db:migrate
 
-echo "🔑 Setting permissions..."
-chown -R deploy:deploy /var/www/whofixesthis
-
 echo "♻️  Restarting service..."
 systemctl restart whofixesthis
+systemctl status whofixesthis --no-pager
 
 echo "✅ Deploy complete!"
