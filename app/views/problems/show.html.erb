@@ -1,5 +1,7 @@
-<% content_for :page_title, "#{@category.name} contacts | WhoFixesThis.ie" %>
-<% content_for :meta_description, "Find Irish council and agency contacts for #{@category.name}, including phone, email, website and ready-made report drafts." %>
+<% location_label = @selected_council&.name || @matched_county %>
+<% page_title = location_label.present? ? "#{@category.name} in #{location_label} | WhoFixesThis.ie" : "#{@category.name} contacts | WhoFixesThis.ie" %>
+<% content_for :page_title, page_title %>
+<% content_for :meta_description, "Find #{location_label.present? ? "#{location_label} " : "Irish "}council and agency contacts for #{@category.name}, including phone, email, website and ready-made report drafts." %>
 
 <div class="max-w-2xl mx-auto">
   <%= render "flow_steps", current_step: 3 if @guided %>
@@ -72,7 +74,9 @@
           <h2 class="font-bold text-lg text-red-900 mb-1">Call this first</h2>
           <p class="text-red-800 text-sm mb-3"><%= @category.emergency_guidance %></p>
           <div class="flex flex-wrap items-center gap-3">
-            <a href="tel:<%= @category.emergency_phone %>" class="py-2 rounded-lg font-bold">
+            <a href="tel:<%= @category.emergency_phone %>"
+              class="inline-flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-bold text-lg transition-colors">
+              <%= heroicon "phone", variant: :solid, options: { class: "w-5 h-5 shrink-0" } %>
               Call <%= @category.emergency_phone %>
             </a>
             <span class="text-red-800 text-sm">Immediate danger? <a href="tel:112" class="font-bold underline">999/112</a></span>
@@ -114,7 +118,7 @@
 
           <div class="mb-4 flex flex-wrap items-center gap-2 text-xs">
             <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full <%= agency.needs_verification? ? "bg-amber-50 text-amber-800" : "bg-green-50 text-green-700" %>">
-              <%= heroicon "exclamation-triangle", variant: :solid, options: { class: "w-3.5 h-3.5 shrink-0" } %>
+              <%= heroicon "check-circle", variant: :solid, options: { class: "w-3.5 h-3.5 shrink-0" } %>
               <%= agency.verification_label %>
             </span>
             <% if agency.source_url.present? %>
