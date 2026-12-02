@@ -45,7 +45,11 @@ function locateController(location) {
   instance.applyLocation = applied => { instance.applied = applied }
   instance.setBusy = busy => { instance.busy = busy }
   instance.setStatus = (message, tone) => { instance.status = { message, tone } }
-  instance.element = { requestSubmit: () => { instance.submitted = true } }
+  Object.defineProperty(instance, "element", {
+    value: { requestSubmit: () => { instance.submitted = true } },
+    writable: true,
+    configurable: true
+  })
   return instance
 }
 
@@ -80,7 +84,8 @@ test("Cork City wins over overlapping Cork County", async () => {
 test("a point outside every boundary falls back to the nearest council as ambiguous", async () => {
   mockBoundaries()
 
-  const location = await controller().locationFor({ latitude: 53.8, longitude: -9.2 })
+  // Point is just outside the Mayo boundary but within MAX_NEAREST_DISTANCE_KM
+  const location = await controller().locationFor({ latitude: 53.85, longitude: -9.25 })
 
   assert.equal(location.county, "Mayo")
   assert.equal(location.councilName, "Mayo County Council")
