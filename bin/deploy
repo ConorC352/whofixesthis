@@ -1,0 +1,27 @@
+#!/bin/bash
+set -e
+
+echo "🚀 Deploying WhoFixesThis.ie..."
+
+git fetch origin
+git pull --ff-only
+
+echo "📦 Installing dependencies..."
+bundle install --deployment
+npm ci
+
+echo "🔨 Building assets..."
+npm run build
+npm run build:css
+RAILS_ENV=production bin/rails assets:precompile
+
+echo "🗄️  Running migrations..."
+RAILS_ENV=production bin/rails db:migrate
+
+echo "🔑 Setting permissions..."
+chown -R deploy:deploy /var/www/whofixesthis
+
+echo "♻️  Restarting service..."
+systemctl restart whofixesthis
+
+echo "✅ Deploy complete!"
