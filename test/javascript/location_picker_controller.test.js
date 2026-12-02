@@ -1,8 +1,20 @@
-import test, { afterEach } from "node:test"
+import test, { afterEach, before } from "node:test"
 import assert from "node:assert/strict"
 import LocationPickerController from "../../app/javascript/controllers/location_picker_controller.js"
 
 const originalFetch = global.fetch
+
+// Node.js does not expose navigator.geolocation; stub it so locate() does not
+// exit early before reaching the code under test.
+before(() => {
+  if (typeof globalThis.navigator === "undefined") globalThis.navigator = {}
+  if (!("geolocation" in globalThis.navigator)) {
+    Object.defineProperty(globalThis.navigator, "geolocation", {
+      value: {},
+      configurable: true
+    })
+  }
+})
 
 const square = (west, south, east, north) => [[
   [west, south],
@@ -175,6 +187,7 @@ test("a geolocation error tells the user to choose a county or Eircode", async (
   await instance.locate()
 
   assert.equal(instance.submitted, undefined)
+  assert.equal(instance.busy, false)
   assert.equal(instance.status.tone, "error")
   assert.match(instance.status.message, /permission was denied/i)
   assert.match(instance.status.message, /Eircode/i)
