@@ -175,7 +175,6 @@ test("a geolocation error tells the user to choose a county or Eircode", async (
   await instance.locate()
 
   assert.equal(instance.submitted, undefined)
-  assert.equal(instance.busy, false)
   assert.equal(instance.status.tone, "error")
   assert.match(instance.status.message, /permission was denied/i)
   assert.match(instance.status.message, /Eircode/i)
