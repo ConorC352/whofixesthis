@@ -8,11 +8,13 @@
     <% meta_robots = content_for?(:meta_robots) ? yield(:meta_robots) : nil %>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#169b62">
     <title><%= page_title %></title>
     <link rel="canonical" href="<%= canonical_url %>">
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="manifest" href="/manifest.json">
     <meta name="description" content="<%= meta_description %>">
     <meta name="google-site-verification" content="kgx9n5XleGqFoxzFtd_kHmsyc85qAAY4o8TWZkx7ARA">
     <% if meta_robots.present? %>
@@ -37,6 +39,14 @@
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= yield :head %>
     <%= javascript_include_tag "application", "data-turbo-track": "reload", defer: true %>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('/service-worker.js')
+            .catch(function(err) { console.warn('Service worker registration failed:', err) })
+        })
+      }
+    </script>
   </head>
 
   <body>
@@ -103,7 +113,7 @@
           <%= link_to "Report bad contact / suggest agency", new_contact_report_path(page_path: request.fullpath), rel: "nofollow", class: "text-gray-300 underline hover:text-white" %>
         </p>
         <p class="mt-2 text-xs text-gray-400">
-          Boundary data ©
+          Boundary data &copy;
           <%= link_to "Tailte Éireann", "https://www.tailte.ie/", target: "_blank", rel: "noopener noreferrer", class: "underline hover:text-white" %>,
           licensed under
           <%= link_to "CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/", target: "_blank", rel: "noopener noreferrer", class: "underline hover:text-white" %>.
