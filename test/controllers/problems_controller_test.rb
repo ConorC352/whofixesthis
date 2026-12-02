@@ -505,7 +505,7 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name=eircode]"
     assert_select "form[action=?]", problem_path(category)
     assert_select "input[name=flow][value=guided]"
-    assert_select "a[href=?]", root_path, text: /Back to issue types/
+    assert_select "a[href=?]", root_path, text: /Change issue type/
   end
 
   test "guided flow skips location for national-only categories" do
@@ -560,7 +560,7 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", text: /Electricity Outage\/Fault/
     assert_select "p", text: "Handled nationally - no Eircode needed"
     assert_select "input[name=eircode]", count: 0
-    assert_select "a[href=?]", root_path, text: /Back to issue types/
+    assert_select "a[href=?]", root_path, text: /Change issue type/
     assert_select "ol[aria-label=\"Progress\"]" do
       assert_select "li", text: /What/, count: 1
       assert_select "li", text: /Where/, count: 1
@@ -576,7 +576,7 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     get problem_path(category), params: { eircode: "D01 X2Y3", flow: "guided" }
 
     assert_response :success
-    assert_select "a[href*='category_id=#{category.id}']", text: /Back to location/
+    assert_select "a[href*='category_id=#{category.id}']", text: /Change location/
     assert_select "a[href*='flow=guided']"
     assert_select "ol.justify-center[aria-label=?]", "Progress"
     assert_select "svg.text-irish", minimum: 1

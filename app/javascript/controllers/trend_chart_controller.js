@@ -3,14 +3,15 @@ import { Controller } from "@hotwired/stimulus"
 const COLORS = ["#169b62", "#0d5c3a", "#2196F3", "#FF9800", "#9C27B0", "#795548", "#E91E63", "#00BCD4"]
 
 export default class extends Controller {
-  static targets = ["chart", "county"]
+  static targets = ["chart", "county", "category"]
   static values  = { nationalSeries: Array, countySeries: Object }
 
   connect() {
     if (typeof ApexCharts === "undefined") return
     this.currentWeeks = 8
+    this.currentCategory = this.hasCategoryTarget ? this.categoryTarget.value : "all"
     this.chart = null
-    this.buildChart(this.nationalSeriesValue, this.currentWeeks)
+    this.buildChart(this.currentSeries(), this.currentWeeks)
   }
 
   disconnect() {
@@ -33,12 +34,24 @@ export default class extends Controller {
     this.refreshChart()
   }
 
+  changeCategory() {
+    this.currentCategory = this.categoryTarget.value
+    this.refreshChart()
+  }
+
   refreshChart() {
+    this.buildChart(this.currentSeries(), this.currentWeeks)
+  }
+
+  currentSeries() {
     const county = this.countyTarget.value
     const series = county === "national"
       ? this.nationalSeriesValue
       : (this.countySeriesValue[county] || [])
-    this.buildChart(series, this.currentWeeks)
+
+    return this.currentCategory === "all"
+      ? series
+      : series.filter(s => s.name === this.currentCategory)
   }
 
   buildChart(series, weeks) {
@@ -63,8 +76,8 @@ export default class extends Controller {
         labels: { formatter: value => Math.round(value).toLocaleString() }
       },
       tooltip: { x: { format: "dd MMM 'yy" }, shared: true, intersect: false },
-      legend: { position: "top", horizontalAlign: "left" },
-      colors: COLORS,
+      legend: { show: sliced.length > 1, position: "top", horizontalAlign: "left" },
+      colors: sliced.length === 1 ? [COLORS[0]] : COLORS,
       grid: { borderColor: "#f1f5f9", strokeDashArray: 4 }
     }
 

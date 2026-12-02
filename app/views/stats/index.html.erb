@@ -86,6 +86,12 @@
             <option value="<%= county %>"><%= county %></option>
           <% end %>
         </select>
+        <select id="trend-category" aria-label="Filter by issue category" class="min-w-[11rem] border rounded-lg pl-3 pr-10 py-2 text-sm focus:outline-none focus:border-irish" data-trend-chart-target="category" data-action="change->trend-chart#changeCategory">
+          <option value="all">All categories</option>
+          <% @trend_series.each do |series| %>
+            <option value="<%= series[:name] %>"><%= series[:name] %></option>
+          <% end %>
+        </select>
         <div class="flex gap-1 bg-gray-100 rounded-lg p-1">
           <button type="button" class="trend-period px-3 py-1 rounded text-sm font-medium bg-white shadow text-irish" data-trend-chart-period="8" data-action="click->trend-chart#changePeriod">8w</button>
           <button type="button" class="trend-period px-3 py-1 rounded text-sm font-medium text-gray-500" data-trend-chart-period="13" data-action="click->trend-chart#changePeriod">3m</button>

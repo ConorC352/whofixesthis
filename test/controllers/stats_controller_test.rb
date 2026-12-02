@@ -98,11 +98,11 @@ class StatsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, county_stats.dig("Dublin", "total")
 
     county_series = data_value("trend-chart-county-series-value")
-    selector_values = response.body.scan(/<option value="([^"]+)">/).flatten
+    county_selector_values = css_select("#trend-county option").map { |option| option["value"] }
 
-    assert_equal "national", selector_values.first
-    assert_equal ["Cork", "Dublin"], selector_values[1, 2]
-    assert_equal (StatsController::COUNTIES_ORDERED - ["Cork", "Dublin"]).sort, selector_values[3..].sort
+    assert_equal "national", county_selector_values.first
+    assert_equal ["Cork", "Dublin"], county_selector_values[1, 2]
+    assert_equal (StatsController::COUNTIES_ORDERED - ["Cork", "Dublin"]).sort, county_selector_values[3..].sort
     assert_equal StatsController::COUNTIES_ORDERED.sort, county_series.keys.sort
     assert_equal(0, county_series["Galway"].sum { |series| series["data"].sum { |point| point["y"] } })
 
@@ -116,6 +116,9 @@ class StatsControllerTest < ActionDispatch::IntegrationTest
     national_totals = national_series.map { |series| series["data"].sum { |point| point["y"] } }
     assert_equal national_totals.sort.reverse, national_totals
     assert_equal "Pothole & Road Damage", national_series.first["name"]
+
+    category_selector_values = css_select("#trend-category option").map { |option| option["value"] }
+    assert_equal ["all"] + national_series.map { |series| series["name"] }, category_selector_values
   end
 
   test "counties geojson does not clear the cache on every request" do
