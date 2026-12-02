@@ -141,6 +141,9 @@ class StatsController < ApplicationController
       if councils_raw
         boundaries = self.class.council_boundaries(councils_raw, Council.all.group_by(&:county))
         boundaries.to_json
+      else
+        Rails.logger.error "[councils_geojson] ArcGIS endpoint unavailable — geolocation will degrade to Eircode fallback"
+        nil
       end
     end
 
