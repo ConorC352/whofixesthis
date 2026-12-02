@@ -1,0 +1,23 @@
+<div class="mb-6">
+  <button type="button"
+          hidden
+          data-location-picker-target="button"
+          data-action="location-picker#locate"
+          class="w-full inline-flex items-center justify-center gap-2 bg-irish hover:bg-irish-dark text-white px-5 py-3 rounded-xl font-bold cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-wait">
+    <%= heroicon "map-pin", variant: :solid, options: { class: "w-5 h-5" } %>
+    <span data-location-picker-target="label">Use my location</span>
+  </button>
+
+  <p class="mt-2 text-sm text-gray-500" role="status" aria-live="polite" data-location-picker-target="status">
+    We only use this to choose your council area. Your precise location is never stored.
+  </p>
+
+  <div class="relative my-8" aria-hidden="true">
+    <div class="absolute inset-0 flex items-center">
+      <div class="w-full border-t border-gray-200"></div>
+    </div>
+    <div class="relative flex justify-center">
+      <span class="bg-white px-3 text-xs font-semibold uppercase tracking-wide text-gray-400">or use Eircode / county</span>
+    </div>
+  </div>
+</div>

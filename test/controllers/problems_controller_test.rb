@@ -203,7 +203,7 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     get browse_path, params: { eircode: "H91 X2Y3" }
 
     assert_response :success
-    assert_select "select[name=council_id][data-controller=council-selector][data-action='change->council-selector#submit']"
+    assert_select "select[name=council_id][data-location-picker-target=council][data-controller=council-selector][data-action='change->council-selector#submit']"
     assert_select "select[name=council_id] option", text: city.name
     assert_select "select[name=council_id] option", text: county.name
     assert_select "p", text: /More than one council covers Galway/
@@ -217,6 +217,15 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "select[name=council_id]", count: 0
     assert_select "p", text: /Showing results for Dublin City Council/
+  end
+
+  test "location picker can submit a detected council directly" do
+    get browse_path
+
+    assert_response :success
+    assert_select "form[data-controller=location-picker][data-location-picker-boundaries-url-value='#{councils_geojson_path}']"
+    assert_select "input[type=hidden][name=county][data-location-picker-target=county]"
+    assert_select "input[type=hidden][name=council_id][data-location-picker-target=council]"
   end
 
   test "selected council limits local agencies on results page" do
@@ -308,7 +317,7 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     get browse_path, params: { browse: "county", county: "Galway" }
 
     assert_response :success
-    assert_select "select[name=council_id][data-controller=council-selector][data-action='change->council-selector#submit']"
+    assert_select "select[name=council_id][data-location-picker-target=council][data-controller=council-selector][data-action='change->council-selector#submit']"
     assert_select "select[name=council_id] option", text: city.name
     assert_select "select[name=council_id] option", text: county.name
     assert_select "p", text: /More than one council covers Galway/

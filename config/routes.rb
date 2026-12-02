@@ -4,6 +4,7 @@ Rails.application.routes.draw do
   get "/browse", to: "problems#index", as: :browse
   get "/stats", to: "stats#index", as: :stats
   get "/stats/counties.geojson", to: "stats#counties_geojson", as: :counties_geojson
+  get "/stats/councils.geojson", to: "stats#councils_geojson", as: :councils_geojson
   get "/about", to: "pages#about", as: :about
   get "/privacy", to: "pages#privacy", as: :privacy
   get "/find", to: redirect { |_params, request| request.query_string.present? ? "/?#{request.query_string}" : "/" }, as: :find

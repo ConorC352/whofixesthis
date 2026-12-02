@@ -48,6 +48,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run build:css
+      - run: npm run test:js
       - run: bin/rails db:prepare
       - name: Run bin/rails test
         run: |

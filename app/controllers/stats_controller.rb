@@ -6,6 +6,9 @@ class StatsController < ApplicationController
     "Corcaigh" => "Cork"
   }.freeze
 
+  COUNTY_GEOJSON_URL = "https://geodata.ucdavis.edu/gadm/gadm4.1/json/gadm41_IRL_1.json"
+  COUNCIL_GEOJSON_URL = "https://services-eu1.arcgis.com/FH5XCsx8rYXqnjF5/arcgis/rest/services/Administrative_Areas_Ungeneralised/FeatureServer/0/query?where=1%3D1&outFields=ENGLISH%2CCOUNTY%2CCC_ID&returnGeometry=true&outSR=4326&f=geojson&maxAllowableOffset=0.001"
+
   def self.canonicalise_county_names(geojson)
     data = JSON.parse(geojson)
 
@@ -16,6 +19,33 @@ class StatsController < ApplicationController
     end
 
     data
+  end
+
+  def self.council_boundaries(councils_geojson, councils_by_county)
+    councils = JSON.parse(councils_geojson)
+    councils_by_name = councils_by_county.values.flatten.index_by do |council|
+      normalise_council_name(council.name)
+    end
+
+    features = councils.fetch("features", []).filter_map do |feature|
+      props = feature["properties"] || {}
+      council = councils_by_name[normalise_council_name(props["ENGLISH"])]
+      county = COUNTIES_ORDERED.find { |candidate| candidate.casecmp?(props["COUNTY"].to_s) }
+      next unless council && county
+
+      feature["properties"] = {
+        "county" => county,
+        "council_id" => council.id,
+        "council_name" => council.name
+      }
+      feature
+    end
+
+    { "type" => "FeatureCollection", "features" => features }
+  end
+
+  def self.normalise_council_name(name)
+    name.to_s.downcase.gsub(/\s+and\s+/, " & ").squeeze(" ").strip
   end
 
   def index
@@ -93,30 +123,54 @@ class StatsController < ApplicationController
   def counties_geojson
     geojson = Rails.cache.fetch("ireland_counties_geojson:v2", expires_in: 24.hours) do
       sources = [
-        "https://geodata.ucdavis.edu/gadm/gadm4.1/json/gadm41_IRL_1.json",
+        COUNTY_GEOJSON_URL,
         "https://raw.githubusercontent.com/deldersveld/topojson/master/countries/ireland/ireland-counties.json",
       ]
-      raw = sources.lazy.map { |url|
-        begin
-          Rails.logger.info "Fetching county GeoJSON from #{url}"
-          URI.open(url, read_timeout: 15, "User-Agent" => "WhoFixesThis/1.0").read
-        rescue StandardError => e
-          Rails.logger.warn "GeoJSON fetch failed: #{e.message}"
-          nil
-        end
-      }.find(&:itself)
+      raw = sources.lazy.map { |url| fetch_geojson(url) }.find(&:itself)
 
       self.class.canonicalise_county_names(raw).to_json if raw
     end
 
+    render_geojson(geojson)
+  end
+
+  def councils_geojson
+    geojson = Rails.cache.fetch("ireland_council_boundaries_geojson:v2", expires_in: 24.hours) do
+      councils_raw = fetch_geojson(COUNCIL_GEOJSON_URL)
+
+      if councils_raw
+        boundaries = self.class.council_boundaries(councils_raw, Council.all.group_by(&:county))
+        boundaries.to_json
+      end
+    end
+
+    render_geojson(geojson)
+  end
+
+  private
+
+  def fetch_geojson(url)
+    Rails.logger.info "Fetching GeoJSON from #{url}"
+
+    2.times do |attempt|
+      begin
+        return URI.open(url, open_timeout: 10, read_timeout: 20, "User-Agent" => "WhoFixesThis/1.0").read
+      rescue StandardError => e
+        Rails.logger.warn "GeoJSON fetch failed (attempt #{attempt + 1}): #{e.message}"
+        sleep 0.5 if attempt.zero?
+      end
+    end
+
+    nil
+  end
+
+  def render_geojson(geojson)
     if geojson
       render json: geojson, content_type: "application/geo+json"
     else
       render json: { error: "unavailable" }, status: :service_unavailable
     end
   end
-
-  private
 
   def top_categories(counts, limit:)
     counts.sort_by { |category_id, count| [-count, category_id] }.first(limit).to_h

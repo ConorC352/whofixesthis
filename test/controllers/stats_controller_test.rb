@@ -43,6 +43,37 @@ class StatsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Dublin", data.dig("features", 0, "properties", "NAME_1")
   end
 
+  test "council boundaries map official names to councils and counties" do
+    fingal = Council.create!(name: "Fingal County Council", county: "Dublin", website: "https://www.fingal.ie")
+    galway_city = Council.create!(name: "Galway City Council", county: "Galway", website: "https://www.galwaycity.ie")
+    galway_county = Council.create!(name: "Galway County Council", county: "Galway", website: "https://www.galway.ie")
+    kildare = Council.create!(name: "Kildare County Council", county: "Kildare", website: "https://www.kildare.ie")
+    limerick = Council.create!(name: "Limerick City & County Council", county: "Limerick", website: "https://www.limerick.ie")
+
+    councils = {
+      "type" => "FeatureCollection",
+      "features" => [
+        { "type" => "Feature", "properties" => { "ENGLISH" => "DUBLIN CITY COUNCIL", "COUNTY" => "DUBLIN" }, "geometry" => nil },
+        { "type" => "Feature", "properties" => { "ENGLISH" => "FINGAL COUNTY COUNCIL", "COUNTY" => "DUBLIN" }, "geometry" => nil },
+        { "type" => "Feature", "properties" => { "ENGLISH" => "GALWAY CITY COUNCIL", "COUNTY" => "GALWAY" }, "geometry" => nil },
+        { "type" => "Feature", "properties" => { "ENGLISH" => "GALWAY COUNTY COUNCIL", "COUNTY" => "GALWAY" }, "geometry" => nil },
+        { "type" => "Feature", "properties" => { "ENGLISH" => "KILDARE COUNTY COUNCIL", "COUNTY" => "KILDARE" }, "geometry" => nil },
+        { "type" => "Feature", "properties" => { "ENGLISH" => "LIMERICK CITY AND COUNTY COUNCIL", "COUNTY" => "LIMERICK" }, "geometry" => nil }
+      ]
+    }.to_json
+
+    data = StatsController.council_boundaries(councils, Council.all.group_by(&:county))
+    by_council = data["features"].index_by { |feature| feature.dig("properties", "council_name") }
+
+    assert_equal "Dublin", by_council["Dublin City Council"].dig("properties", "county")
+    assert_equal fingal.id, by_council["Fingal County Council"].dig("properties", "council_id")
+    assert_equal galway_city.id, by_council["Galway City Council"].dig("properties", "council_id")
+    assert_equal galway_county.id, by_council["Galway County Council"].dig("properties", "council_id")
+    assert_equal kildare.id, by_council["Kildare County Council"].dig("properties", "council_id")
+    assert_equal "Limerick", by_council["Limerick City & County Council"].dig("properties", "county")
+    assert_equal limerick.id, by_council["Limerick City & County Council"].dig("properties", "council_id")
+  end
+
   test "stats page includes Cork lookup data" do
     Lookup.create!(county: "Cork", problem_category: problem_categories(:potholes))
 
