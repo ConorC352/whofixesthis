@@ -75,7 +75,7 @@
           <p class="text-red-800 text-sm mb-3"><%= @category.emergency_guidance %></p>
           <div class="flex flex-wrap items-center gap-3">
             <a href="tel:<%= @category.emergency_phone %>"
-              class="inline-flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-bold text-lg transition-colors">
+              class="inline-flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white hover:text-irish-light px-4 py-2 rounded-lg font-bold text-lg transition-colors">
               <%= heroicon "phone", variant: :solid, options: { class: "w-5 h-5 shrink-0" } %>
               Call <%= @category.emergency_phone %>
             </a>
@@ -201,13 +201,13 @@
               </a>
             <% end %>
             <% if agency.twitter_url.present? %>
-              <a href="<%= agency.twitter_url %>" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto justify-center bg-black hover:bg-gray-800 text-white px-5 py-3 sm:py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
+              <a href="<%= agency.twitter_url %>" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto justify-center bg-black hover:bg-gray-800 text-white hover:text-irish-light px-5 py-3 sm:py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
                 <%= x_icon %>
                 Post on X
               </a>
             <% end %>
             <% if agency.bluesky_url.present? %>
-              <a href="<%= agency.bluesky_url %>" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto justify-center bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 sm:py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
+              <a href="<%= agency.bluesky_url %>" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto justify-center bg-blue-600 hover:bg-blue-700 text-white hover:text-irish-light px-5 py-3 sm:py-2 rounded-lg font-semibold transition-colors flex items-center gap-2">
                 <%= bluesky_icon %>
                 Bluesky
               </a>
