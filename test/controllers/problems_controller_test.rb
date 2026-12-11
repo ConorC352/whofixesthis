@@ -388,6 +388,19 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     assert_select "textarea", text: /Eircode: Dublin City Council/
   end
 
+  test "single-agency email draft shows no selector buttons" do
+    category = problem_categories(:potholes)
+    category.update!(email_template: "Subject: Test\n\nDear [AGENCY],\n")
+
+    get problem_path(category), params: { county: "Dublin" }
+
+    assert_response :success
+    assert_select "div.email-draft", count: 0
+    assert_select "button[data-email-draft-target=button]", count: 0
+    assert_select "textarea[data-email-draft-target=draft]", count: 1
+    assert_select "p", text: /Edit the draft below/
+  end
+
   test "homepage has seo and social meta tags" do
     get root_path
 
