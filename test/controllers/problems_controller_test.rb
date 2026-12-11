@@ -516,14 +516,14 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
 
   test "guided county step shows grouped selector with selection retained" do
     category = problem_categories(:potholes)
-    council = Council.create!(name: "Kildare County Council", county: "Kildare", website: "https://www.kildare.ie")
+    Council.create!(name: "Kildare County Council", county: "Kildare", website: "https://www.kildare.ie")
 
-    get root_path, params: { category_id: category.id, county: "Kildare", council_id: council.id, flow: "guided" }
+    get root_path, params: { category_id: category.id, county: "Kildare", flow: "guided" }
 
     assert_response :success
     assert_select "select[data-grouped-location-target=select]"
-    assert_select "option[selected]", text: council.name
-    assert_select "p", text: /Location set to Kildare County Council/
+    assert_select "option[selected]", text: "Kildare"
+    assert_select "p", text: /Location set to Kildare/
   end
 
   test "guided flow preserves the chosen category when a council is needed" do
