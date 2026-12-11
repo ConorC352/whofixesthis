@@ -132,7 +132,9 @@ module ApplicationHelper
     single_counties = counties_ordered.reject { |c| multi_council_counties.include?(c) }
     html += content_tag(:optgroup, label: "All other counties") do
       safe_join(single_counties.map do |county|
-        is_selected = selected_county == county && selected_council_id.blank?
+        county_council_ids = (councils_by_county[county] || []).map { |c| c.id.to_s }
+        council_match = selected_council_id.present? && county_council_ids.include?(selected_council_id.to_s)
+        is_selected = (selected_county == county && selected_council_id.blank?) || council_match
         content_tag(:option, county,
           value: "county:#{county}",
           selected: is_selected,
