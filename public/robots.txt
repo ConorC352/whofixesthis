@@ -1,4 +1,6 @@
 User-agent: *
 Disallow: /admin
+Disallow: /find
+Disallow: /problems
 
 Sitemap: https://whofixesthis.ie/sitemap.xml

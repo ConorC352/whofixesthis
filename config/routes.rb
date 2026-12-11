@@ -25,6 +25,7 @@ Rails.application.routes.draw do
     delete "logout", to: "sessions#destroy", as: :logout
   end
 
-  resources :problems, only: [:index, :show]
+  get "/problems", to: redirect("/browse"), as: nil
+  resources :problems, only: [:show]
   resources :contact_reports, only: [:new, :create], path: "report"
 end
