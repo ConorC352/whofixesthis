@@ -232,23 +232,29 @@
         </button>
       </div>
       <p class="text-gray-500 text-sm mb-4">
-        Choose an agency, edit the draft, then open it in your email app or copy it. Only agencies with an email are listed here; other contacts are above.
+        <% if email_agencies.size > 1 %>
+          Choose an agency, edit the draft, then open it in your email app or copy it.
+        <% else %>
+          Edit the draft below, then open it in your email app or copy it.
+        <% end %>
         <% if council_name.present? %>
           Your council area is filled in automatically.
         <% end %>
       </p>
-      <div class="flex flex-wrap gap-2 mb-4">
-        <% email_agencies.each_with_index do |agency, index| %>
-          <button type="button"
-                  data-email-draft-target="button"
-                  data-action="click->email-draft#select"
-                  data-index="<%= index %>"
-                  aria-pressed="<%= index.zero? %>"
-                  class="px-3 py-2 rounded-lg text-sm font-semibold transition-colors <%= index.zero? ? "bg-irish text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200" %>">
-            <%= agency.name %>
-          </button>
-        <% end %>
-      </div>
+      <% if email_agencies.size > 1 %>
+        <div class="flex flex-wrap gap-2 mb-4">
+          <% email_agencies.each_with_index do |agency, index| %>
+            <button type="button"
+                    data-email-draft-target="button"
+                    data-action="click->email-draft#select"
+                    data-index="<%= index %>"
+                    aria-pressed="<%= index.zero? %>"
+                    class="px-3 py-2 rounded-lg text-sm font-semibold transition-colors <%= index.zero? ? "bg-irish text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200" %>">
+              <%= agency.name %>
+            </button>
+          <% end %>
+        </div>
+      <% end %>
       <% email_agencies.each_with_index do |agency, index| %>
         <% draft = drafts[index] %>
         <div data-email-draft-target="recipient" data-index="<%= index %>" class="text-sm mb-3 <%= "hidden" unless index.zero? %>">
