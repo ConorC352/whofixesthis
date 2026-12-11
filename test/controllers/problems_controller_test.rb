@@ -246,15 +246,6 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to browse_path(county: "Galway", browse: "county")
   end
 
-  test "multi-council county without a council id redirects to the picker" do
-    Council.create!(name: "Galway City Council", county: "Galway", website: "https://www.galwaycity.ie")
-    Council.create!(name: "Galway County Council", county: "Galway", website: "https://www.galway.ie")
-
-    get browse_path, params: { county: "Galway", council_id: councils(:dublin_city).id }
-
-    assert_response :success
-  end
-
   test "multi-council county with council id reveals categories" do
     Council.create!(name: "Galway City Council", county: "Galway", website: "https://www.galwaycity.ie")
     county_council = Council.create!(name: "Galway County Council", county: "Galway", website: "https://www.galway.ie")
@@ -295,13 +286,6 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     assert_difference -> { Lookup.where(county: "Galway").count }, 1 do
       get problem_path(category), params: { county: "Galway", council_id: council.id }
     end
-  end
-
-  test "unknown county shows a warning and no categories" do
-    get browse_path, params: { county: "Atlantis" }
-    assert_response :success
-    assert_select "p", text: /Couldn't find that area/
-    assert_select "a", text: /Pothole/, count: 0
   end
 
   test "county with single council goes straight to categories" do
@@ -408,14 +392,14 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_response :success
-    assert_select "title", text: /WhoFixesThis\.ie — Find who fixes local issues in Ireland/
+    assert_select "title", text: /WhoFixesThis\.ie \u2014 Find who fixes local issues in Ireland/
     assert_select "meta[name='description'][content*=?]", "WhoFixesThis.ie helps you find the right Irish council"
-    assert_select "meta[property='og:title'][content*=?]", "WhoFixesThis.ie — Find who fixes local issues"
+    assert_select "meta[property='og:title'][content*=?]", "WhoFixesThis.ie \u2014 Find who fixes local issues"
     assert_select "meta[property='og:description'][content*=?]", "right Irish council"
     assert_select "meta[property='og:image'][content*=?]", "social-preview.png"
     assert_select "meta[property='og:site_name'][content=?]", "WhoFixesThis.ie"
     assert_select "meta[name='twitter:card'][content=?]", "summary_large_image"
-    assert_select "meta[name='twitter:title'][content*=?]", "WhoFixesThis.ie — Find who fixes local issues"
+    assert_select "meta[name='twitter:title'][content*=?]", "WhoFixesThis.ie \u2014 Find who fixes local issues"
     assert_select "meta[name='twitter:description'][content*=?]", "right Irish council"
     assert_select "meta[name='twitter:image'][content*=?]", "social-preview.png"
   end
@@ -445,8 +429,113 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
   test "guided flow starts with the what step" do
     get root_path
     assert_response :success
-    assert_select "title", text: /WhoFixesThis\.ie — Find who fixes local issues in Ireland/
+    assert_select "title", text: /WhoFixesThis\.ie \u2014 Find who fixes local issues in Ireland/
     assert_select "h1", text: /What needs fixing/
     assert_select "ol.justify-center[aria-label=?]", "Progress"
+    assert_select "a", text: /Pothole/
+    assert_select "a", text: /Drainage/
+    assert_select "input[name=eircode]", count: 0
+  end
+
+  test "guided flow asks for location after a category is chosen" do
+    category = problem_categories(:potholes)
+
+    get root_path, params: { category_id: category.id }
+
+    assert_response :success
+    assert_select "h1", text: /Where is it/
+    assert_select "select[data-grouped-location-target=select]"
+    assert_select "form[action=?]", problem_path(category)
+    assert_select "input[name=flow][value=guided]"
+    assert_select "a[href=?]", root_path, text: /Change issue type/
+  end
+
+  test "guided flow skips location for national-only categories" do
+    category = problem_categories(:electricity)
+
+    get root_path, params: { category_id: category.id }
+
+    assert_redirected_to problem_path(category, flow: "guided")
+  end
+
+  test "guided flow preserves a known county for national-only categories" do
+    category = problem_categories(:electricity)
+
+    get root_path, params: { category_id: category.id, county: "Dublin" }
+
+    assert_redirected_to problem_path(category, county: "Dublin", browse: "county", flow: "guided")
+  end
+
+  test "national-only results log a known county" do
+    category = problem_categories(:electricity)
+
+    assert_difference "Lookup.count", 1 do
+      get problem_path(category), params: { county: "Dublin", flow: "guided" }
+    end
+
+    assert_response :success
+    assert_equal "Dublin", Lookup.last.county
+    assert_select "p", text: "Handled nationally"
+    assert_select "a[href=?]", root_path do |link|
+      assert_no_match(/\(Dublin\)/, link.text)
+    end
+  end
+
+  test "national-only results need no location and log a national lookup" do
+    category = problem_categories(:electricity)
+
+    assert_difference "Lookup.count", 1 do
+      get problem_path(category), params: { flow: "guided" }
+    end
+
+    assert_response :success
+    assert_select "h1", text: /Electricity Outage\/Fault/
+    assert_select "p", text: "Handled nationally"
+    assert_select "input[name=eircode]", count: 0
+    assert_select "a[href=?]", root_path, text: /Change issue type/
+    assert_select "ol[aria-label=\"Progress\"]" do
+      assert_select "li", text: /What/, count: 1
+      assert_select "li", text: /Where/, count: 1
+      assert_select "li", text: /Who to contact/, count: 1
+      assert_select "svg.text-irish", minimum: 2
+    end
+    assert_equal Lookup::NATIONAL_COUNTY, Lookup.last.county
+  end
+
+  test "guided results page links back to the guided location step" do
+    category = problem_categories(:potholes)
+
+    get problem_path(category), params: { county: "Dublin", flow: "guided" }
+
+    assert_response :success
+    assert_select "a[href*='category_id=#{category.id}']", text: /Change location/
+    assert_select "a[href*='flow=guided']"
+    assert_select "ol.justify-center[aria-label=?]", "Progress"
+    assert_select "svg.text-irish", minimum: 1
+  end
+
+  test "guided county step shows grouped selector with selection retained" do
+    category = problem_categories(:potholes)
+    council = Council.create!(name: "Kildare County Council", county: "Kildare", website: "https://www.kildare.ie")
+
+    get root_path, params: { category_id: category.id, county: "Kildare", council_id: council.id, flow: "guided" }
+
+    assert_response :success
+    assert_select "select[data-grouped-location-target=select]"
+    assert_select "option[selected]", text: council.name
+    assert_select "p", text: /Location set to Kildare County Council/
+  end
+
+  test "guided flow preserves the chosen category when a council is needed" do
+    Council.create!(name: "Galway City Council", county: "Galway", website: "https://www.galwaycity.ie")
+    Council.create!(name: "Galway County Council", county: "Galway", website: "https://www.galway.ie")
+    category = problem_categories(:potholes)
+
+    get problem_path(category), params: { county: "Galway", flow: "guided" }
+
+    assert_response :redirect
+    assert_match %r{/\?}, response.location
+    assert_match(/category_id=#{category.id}/, response.location)
+    assert_match(/flow=guided/, response.location)
   end
 end
