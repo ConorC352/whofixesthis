@@ -32,7 +32,7 @@
         This tool is for non-emergency local issues.
       </p>
       <p class="text-sm text-gray-500 mt-3">
-        Already know the location? <%= link_to "Browse by Eircode or county", browse_path, class: "text-irish font-semibold underline" %>.
+        Already know the location? <%= link_to "Browse by county", browse_path, class: "text-irish font-semibold underline" %>.
       </p>
     </section>
   <% else %>
@@ -56,72 +56,31 @@
 
         <%= render "location_picker" %>
 
-        <% if @county_browse %>
-          <%= f.hidden_field :browse, value: "county" %>
+        <label class="block text-lg font-semibold text-gray-700 mb-2">Choose your county</label>
+        <%= f.select :county,
+              options_for_select(@counties, @matched_county),
+              { prompt: "Select a county" },
+              class: "w-full border-2 rounded-xl px-4 py-3 text-base focus:outline-none focus:border-irish",
+              data: { location_picker_target: "county", controller: "council-selector", action: "change->council-selector#submit" } %>
 
-          <label class="block text-lg font-semibold text-gray-700 mb-2">Choose your county</label>
-          <p class="text-sm text-gray-500 mb-4">No Eircode needed. Pick the county where the issue is. Only county and issue type are counted anonymously.</p>
-          <%= f.select :county,
-                options_for_select(@counties, @matched_county),
-                { prompt: "Select a county" },
-                class: "w-full border-2 rounded-xl px-4 py-3 text-base focus:outline-none focus:border-irish",
-                data: { location_picker_target: "county", controller: "council-selector", action: "change->council-selector#submit" } %>
-
-          <% if @county_councils.size > 1 %>
-            <div class="mt-4">
-              <%= f.label :council_id, "Which council area?", class: "block text-sm font-semibold text-gray-700 mb-2" %>
-              <%= f.select :council_id,
-                    options_from_collection_for_select(@county_councils, :id, :name, @selected_council&.id),
-                    { prompt: "Choose your council area" },
-                    class: "w-full border-2 rounded-xl px-4 py-3 text-base focus:outline-none focus:border-irish",
-                    data: { location_picker_target: "council", controller: "council-selector", action: "change->council-selector#submit" } %>
-            </div>
-          <% else %>
-            <%= f.hidden_field :council_id, value: @selected_council&.id, data: { location_picker_target: "council" } %>
-          <% end %>
-
-          <div class="mt-5 flex flex-wrap items-center gap-4">
-            <%= f.submit "Show contacts →", class: "bg-irish hover:bg-irish-dark text-white px-6 py-3 rounded-xl font-bold cursor-pointer" %>
-            <%= link_to "Use Eircode instead", root_path({ eircode: @eircode.presence, category_id: @selected_category.id }.compact), class: "text-irish hover:underline text-sm font-semibold" %>
+        <% if @county_councils.size > 1 %>
+          <div class="mt-4">
+            <%= f.label :council_id, "Which council area?", class: "block text-sm font-semibold text-gray-700 mb-2" %>
+            <%= f.select :council_id,
+                  options_from_collection_for_select(@county_councils, :id, :name, @selected_council&.id),
+                  { prompt: "Choose your council area" },
+                  class: "w-full border-2 rounded-xl px-4 py-3 text-base focus:outline-none focus:border-irish",
+                  data: { location_picker_target: "council", controller: "council-selector", action: "change->council-selector#submit" } %>
           </div>
         <% else %>
-          <%= f.hidden_field :county, value: @matched_county, data: { location_picker_target: "county" } %>
-          <label class="block text-lg font-semibold text-gray-700 mb-2">Enter your Eircode</label>
-          <p class="text-sm text-gray-500 mb-4">Or browse by county if you don't know the Eircode.</p>
-          <div class="flex flex-col sm:flex-row gap-3">
-            <%= f.text_field :eircode,
-                  value: @eircode,
-                  placeholder: "e.g. D01 X2Y3",
-                  maxlength: 8,
-                  class: "w-full min-w-0 border-2 rounded-xl px-4 py-3 text-lg sm:text-xl tracking-normal sm:tracking-widest uppercase font-mono focus:outline-none focus:border-irish",
-                  autocomplete: "postal-code",
-                  data: { location_picker_target: "eircode" } %>
-            <%= f.submit "Show contacts →", class: "w-full sm:w-auto shrink-0 bg-irish hover:bg-irish-dark text-white px-4 sm:px-5 py-3 rounded-xl font-bold cursor-pointer" %>
-          </div>
-
-          <div class="mt-4">
-            <%= link_to "No Eircode? Browse by county",
-                  root_path({ browse: "county", county: @matched_county, council_id: @selected_council&.id, category_id: @selected_category.id }.compact),
-                  class: "text-irish hover:underline text-sm font-semibold" %>
-          </div>
-
-          <% if @county_councils.size > 1 %>
-            <div class="mt-4">
-              <%= f.label :council_id, "Which council area?", class: "block text-sm font-semibold text-gray-700 mb-2" %>
-              <%= f.select :council_id,
-                    options_from_collection_for_select(@county_councils, :id, :name, @selected_council&.id),
-                    { prompt: "Choose your council area" },
-                    class: "w-full border-2 rounded-xl px-4 py-3 text-base focus:outline-none focus:border-irish",
-                    data: { location_picker_target: "council", controller: "council-selector", action: "change->council-selector#submit" } %>
-            </div>
-          <% else %>
-            <%= f.hidden_field :council_id, value: @selected_council&.id, data: { location_picker_target: "council" } %>
-          <% end %>
+          <%= f.hidden_field :council_id, value: @selected_council&.id, data: { location_picker_target: "council" } %>
         <% end %>
 
-        <% if @eircode_unmatched %>
-          <p class="mt-4 text-amber-700 text-sm">Couldn't match "<%= @eircode %>". You can still browse county or try another Eircode.</p>
-        <% elsif @county_unmatched %>
+        <div class="mt-5">
+          <%= f.submit "Show contacts →", class: "bg-irish hover:bg-irish-dark text-white px-6 py-3 rounded-xl font-bold cursor-pointer" %>
+        </div>
+
+        <% if @county_unmatched %>
           <p class="mt-4 text-amber-700 text-sm">Couldn't match "<%= params[:county] %>". Choose a county above.</p>
         <% elsif @needs_council_selection %>
           <p class="mt-4 text-amber-700 text-sm">More than one council covers <%= @matched_county %>. Choose your council area above for exact results.</p>

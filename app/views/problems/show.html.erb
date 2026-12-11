@@ -21,26 +21,20 @@
                     "Back to categories"
                   end %>
 
-  <%# Back link %>
   <div class="mb-6">
     <%= link_to back_path, class: "inline-flex items-center gap-2 text-irish hover:text-irish-dark font-semibold" do %>
       <%= heroicon "arrow-left", variant: :outline, options: { class: "w-4 h-4" } %>
       <%= back_label %>
-      <% unless @national_only %>
-        <% if @eircode.present? %>
-          <span class="text-gray-400 font-normal text-sm">(<%= @eircode %>)</span>
-        <% elsif @matched_county.present? %>
-          <span class="text-gray-400 font-normal text-sm">(<%= @matched_county %>)</span>
-        <% end %>
+      <% if @matched_county.present? && !@national_only %>
+        <span class="text-gray-400 font-normal text-sm">(<%= @matched_county %>)</span>
       <% end %>
     <% end %>
   </div>
 
-  <%# Results heading %>
   <div class="mb-6">
     <h1 class="text-3xl font-bold text-irish-dark"><%= @category.name %></h1>
     <% if @national_only %>
-      <p class="text-sm font-semibold text-gray-500 mt-1">Handled nationally - no Eircode needed</p>
+      <p class="text-sm font-semibold text-gray-500 mt-1">Handled nationally</p>
     <% elsif @no_local_area.present? %>
       <p class="text-amber-700 mt-1 flex items-center gap-2 text-sm">
         <%= heroicon "exclamation-triangle", variant: :solid, options: { class: "w-4 h-4 shrink-0" } %>
@@ -61,8 +55,6 @@
         <%= heroicon "exclamation-triangle", variant: :solid, options: { class: "w-4 h-4 shrink-0" } %>
         No local agencies found for <%= @matched_county %> - showing national agencies
       </p>
-    <% elsif @eircode_unmatched %>
-      <p class="text-amber-700 mt-1 text-sm">Couldn't match "<%= @eircode %>" to a council - showing all agencies</p>
     <% end %>
   </div>
 
@@ -97,10 +89,9 @@
     </div>
   <% end %>
 
-  <%# Agency cards %>
   <% email_agencies = @agencies.select { |agency| agency.email.present? } %>
   <% council_name = @selected_council&.name || @matched_county %>
-  <% drafts = email_agencies.map { |agency| email_draft_text(@category.email_template, agency: agency, eircode: @eircode, council_name: council_name) } %>
+  <% drafts = email_agencies.map { |agency| email_draft_text(@category.email_template, agency: agency, eircode: nil, council_name: council_name) } %>
   <% prefilled_links = email_agencies.each_with_index.to_h { |agency, index| [agency.id, @category.email_template.present? ? prefilled_email_link(agency, drafts[index]) : nil] } %>
   <% if @agencies.any? %>
     <div class="space-y-4">
@@ -225,7 +216,6 @@
     </div>
   <% end %>
 
-  <%# Email drafts %>
   <% if email_agencies.any? && @category.email_template.present? %>
     <div class="bg-white rounded-2xl shadow-md p-6 mt-6 border-t-4 border-irish" data-controller="email-draft">
       <div class="flex items-center justify-between mb-4">
@@ -243,10 +233,8 @@
       </div>
       <p class="text-gray-500 text-sm mb-4">
         Choose an agency, edit the draft, then open it in your email app or copy it. Only agencies with an email are listed here; other contacts are above.
-        <% if @eircode.blank? && council_name.present? %>
-          Council details are filled in where the template asks for an Eircode.
-        <% elsif @eircode.blank? %>
-          Add your Eircode or nearest address where the template asks for one.
+        <% if council_name.present? %>
+          Your council area is filled in automatically.
         <% end %>
       </p>
       <div class="flex flex-wrap gap-2 mb-4">
@@ -269,7 +257,7 @@
         </div>
         <textarea data-email-draft-target="draft"
                   data-index="<%= index %>"
-                  rows="18"
+                  rows="10"
                   class="w-full bg-gray-50 border border-gray-200 rounded-xl p-5 text-sm text-gray-700 font-mono leading-relaxed focus:outline-none focus:border-irish focus:ring-1 focus:ring-irish resize-none <%= "hidden" unless index.zero? %>"><%= draft %></textarea>
       <% end %>
     </div>
