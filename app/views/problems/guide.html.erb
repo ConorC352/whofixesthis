@@ -71,9 +71,11 @@
               "data-location-picker-target": "council",
               "data-grouped-location-target": "council" %>
 
-        <div class="mt-5">
-          <%= f.submit "Show contacts →", class: "bg-irish hover:bg-irish-dark text-white px-6 py-3 rounded-xl font-bold cursor-pointer" %>
-        </div>
+        <noscript>
+          <div class="mt-4">
+            <%= f.submit "Show contacts →", class: "bg-irish hover:bg-irish-dark text-white px-6 py-3 rounded-xl font-bold cursor-pointer" %>
+          </div>
+        </noscript>
 
         <% if @county_unmatched %>
           <p class="mt-4 text-amber-700 text-sm">Couldn't find that area. Try the selector above.</p>
