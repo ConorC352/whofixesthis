@@ -6,6 +6,7 @@ import CountyMapController from "./controllers/county_map_controller"
 import TrendChartController from "./controllers/trend_chart_controller"
 import AgencyFormController from "./controllers/agency_form_controller"
 import LocationPickerController from "./controllers/location_picker_controller"
+import GroupedLocationController from "./controllers/grouped_location_controller"
 
 const application = Application.start()
 application.register("council-selector", CouncilSelectorController)
@@ -15,5 +16,6 @@ application.register("county-map", CountyMapController)
 application.register("trend-chart", TrendChartController)
 application.register("agency-form", AgencyFormController)
 application.register("location-picker", LocationPickerController)
+application.register("grouped-location", GroupedLocationController)
 
 export { application }

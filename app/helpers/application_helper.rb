@@ -81,7 +81,6 @@ module ApplicationHelper
     end
   end
 
-  # Irish tricolour flag SVG (green, white, orange)
   def irish_flag_icon(css_class: "w-5 h-4 inline-block rounded-sm")
     content_tag(:svg, xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 30 20",
                 class: css_class, "aria-label": "Ireland", role: "img") do
@@ -92,6 +91,7 @@ module ApplicationHelper
       ])
     end
   end
+
   def x_icon(css_class: "w-4 h-4")
     content_tag(:svg, xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 24 24",
                  fill: "currentColor", class: css_class, "aria-hidden": "true") do
@@ -104,6 +104,43 @@ module ApplicationHelper
                  fill: "currentColor", class: css_class, "aria-hidden": "true") do
       tag.path(d: "M5.202 2.857C7.954 4.922 10.913 9.11 12 11.358c1.087-2.247 4.046-6.436 6.798-8.501C20.783 1.366 24 .213 24 3.883c0 .732-.42 6.156-.667 7.037c-.856 3.061-3.978 3.842-6.755 3.37c4.854.826 6.089 3.562 3.422 6.299c-5.065 5.196-7.28-1.304-7.847-2.97c-.104-.305-.152-.448-.153-.327c0-.121-.05.022-.153.327c-.568 1.666-2.782 8.166-7.847 2.97c-2.667-2.737-1.432-5.473 3.422-6.3c-2.777.473-5.899-.308-6.755-3.369C.42 10.04 0 4.615 0 3.883c0-3.67 3.217-2.517 5.202-1.026")
     end
+  end
+
+  # Build grouped <option> HTML for the location selector.
+  # Multi-council counties (Dublin, Cork, Galway) appear as optgroups with
+  # individual councils; all other counties appear in a flat optgroup.
+  def grouped_location_options(selected_county: nil, selected_council_id: nil)
+    councils_by_county = Council.order(:name).group_by(&:county)
+    counties_ordered = ApplicationController::COUNTIES_ORDERED
+    multi_council_counties = councils_by_county.select { |_, cs| cs.size > 1 }.keys
+
+    html = "".html_safe
+
+    counties_ordered.select { |c| multi_council_counties.include?(c) }.each do |county|
+      councils = councils_by_county[county]
+      html += content_tag(:optgroup, label: county) do
+        safe_join(councils.map do |council|
+          is_selected = selected_council_id.present? && council.id.to_s == selected_council_id.to_s
+          content_tag(:option, council.name,
+            value: "council:#{council.id}",
+            selected: is_selected,
+            data: { county: county, council_id: council.id })
+        end)
+      end
+    end
+
+    single_counties = counties_ordered.reject { |c| multi_council_counties.include?(c) }
+    html += content_tag(:optgroup, label: "All other counties") do
+      safe_join(single_counties.map do |county|
+        is_selected = selected_county == county && selected_council_id.blank?
+        content_tag(:option, county,
+          value: "county:#{county}",
+          selected: is_selected,
+          data: { county: county, council_id: "" })
+      end)
+    end
+
+    html
   end
 
   def email_draft_text(template, agency:, eircode:, council_name:)
