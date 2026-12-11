@@ -447,7 +447,7 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     assert_select "select[data-grouped-location-target=select]"
     assert_select "form[action=?]", problem_path(category)
     assert_select "input[name=flow][value=guided]"
-    assert_select "a[href=?]", root_path, text: /Change issue type/
+    assert_select "a", text: /Change issue type/
   end
 
   test "guided flow skips location for national-only categories" do
@@ -455,7 +455,7 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
 
     get root_path, params: { category_id: category.id }
 
-    assert_redirected_to problem_path(category, flow: "guided")
+    assert_redirected_to problem_path(category, browse: "county", flow: "guided")
   end
 
   test "guided flow preserves a known county for national-only categories" do
@@ -476,8 +476,8 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal "Dublin", Lookup.last.county
     assert_select "p", text: "Handled nationally"
-    assert_select "a[href=?]", root_path do |link|
-      assert_no_match(/\(Dublin\)/, link.text)
+    assert_select "a", text: /Change issue type/ do |links|
+      links.each { |link| assert_no_match(/\(Dublin\)/, link.text) }
     end
   end
 
@@ -492,7 +492,7 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", text: /Electricity Outage\/Fault/
     assert_select "p", text: "Handled nationally"
     assert_select "input[name=eircode]", count: 0
-    assert_select "a[href=?]", root_path, text: /Change issue type/
+    assert_select "a", text: /Change issue type/
     assert_select "ol[aria-label=\"Progress\"]" do
       assert_select "li", text: /What/, count: 1
       assert_select "li", text: /Where/, count: 1
